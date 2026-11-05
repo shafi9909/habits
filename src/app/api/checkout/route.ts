@@ -41,6 +41,8 @@ export async function POST(req: Request) {
         },
       ],
       discounts: couponId ? [{ coupon: couponId }] : undefined,
+      // Stripe aktiviert Managed Payments sonst per Default und verlangt dann einen tax_code.
+      managed_payments: { enabled: false },
       client_reference_id: user.id,
       customer_email: user.email,
       metadata,
