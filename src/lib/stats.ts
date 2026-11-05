@@ -40,6 +40,16 @@ export function bestStreak(habit: Sched, days: Days): number {
 }
 
 /**
+ * Ab wann ein Habit zählt: Anlegedatum – oder früher, wenn Tage davor nachgetragen wurden.
+ * Sonst würden nachgetragene Einträge in der Erfolgsquote einfach ignoriert.
+ */
+function trackedSince(habit: Pick<Habit, "created_at">, days: Days): string {
+  let start = keyFromTimestamp(habit.created_at);
+  for (const d of days.keys()) if (d < start) start = d;
+  return start;
+}
+
+/**
  * Erledigte und geplante Habit-Tage zwischen `from` und `to` (inklusive), nur an fälligen Tagen.
  * Halb erledigt zählt 0,5.
  */
@@ -52,9 +62,9 @@ export function countBetween(
   let possible = 0;
   let done = 0;
   for (const h of habits) {
-    const created = keyFromTimestamp(h.created_at);
     const days = entries[h.id] ?? EMPTY;
-    for (let d = from > created ? from : created; d <= to; d = addDays(d, 1)) {
+    const start = trackedSince(h, days);
+    for (let d = from > start ? from : start; d <= to; d = addDays(d, 1)) {
       if (!isScheduled(h, d)) continue;
       possible++;
       done += (days.get(d) ?? 0) / 100;
@@ -80,7 +90,8 @@ const pct = (done: number, possible: number) => (possible ? Math.round((done / p
 
 /**
  * Erfolgsquote pro Woche oder Monat – gesamt und pro Habit: erledigte ÷ geplante Tage.
- * Es zählen nur fällige Wochentage, erst ab dem Anlegen des Habits und höchstens bis heute.
+ * Es zählen nur fällige Wochentage, ab dem Anlegen des Habits (bzw. dem ersten nachgetragenen Tag)
+ * und höchstens bis heute.
  */
 export function successRate(
   habits: Habit[],
