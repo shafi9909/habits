@@ -1,26 +1,98 @@
 @import "tailwindcss";
 
+/* Dark Mode per Klasse auf <html> (System, Hell oder Dunkel wählbar) */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #f0f2f5;
+  --border: #e3e6ea;
+  --text: #111827;
+  --muted: #6b7280;
+  --accent: #10b981;
+  --accent-strong: #059669;
+  --danger: #e11d48;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0b0d10;
+  --surface: #15181d;
+  --surface-2: #1e2228;
+  --border: #2a2f37;
+  --text: #f3f4f6;
+  --muted: #9ca3af;
+  --accent: #34d399;
+  --accent-strong: #10b981;
+  --danger: #fb7185;
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+/* Persisch & Arabisch: Schrift mit arabischen Zeichen */
+:root:lang(fa) body,
+:root:lang(ar) body {
+  font-family: var(--font-vazirmatn), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Lange drücken auf Häkchen: kein Kontextmenü / keine Textauswahl auf dem Handy */
+.no-callout {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+/* Abstände für Notch / Home-Indicator im Vollbildmodus */
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Recharts macht Diagramme fokussierbar: kein Rahmen beim Antippen, aber sichtbar bei Tastaturbedienung */
+.recharts-wrapper:focus,
+.recharts-surface:focus {
+  outline: none;
+}
+.recharts-wrapper:focus-visible,
+.recharts-surface:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+@keyframes pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+.animate-pop {
+  animation: pop 0.25s ease-out;
 }
