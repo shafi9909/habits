@@ -34,6 +34,12 @@ export type EntryRecord = Record<string, Record<string, number>>;
 export const FREE_HABIT_LIMIT = 3;
 export const PREMIUM_PRICE_EUR = 2;
 
+/** PayPal.me-Link für Premium (Betrag im Link muss zu PREMIUM_PRICE_EUR passen). Öffnet in neuem Tab. */
+export const PAYPAL_ME_URL = "https://paypal.me/MohammadShafiAmiry/2EUR";
+
+/** Stripe-Checkout-Button auf /premium anzeigen. false = nur PayPal.me + Aktivierungscode. */
+export const STRIPE_CHECKOUT_ENABLED = false;
+
 export const HABIT_COLORS = [
   "#10b981", // Smaragd
   "#3b82f6", // Blau

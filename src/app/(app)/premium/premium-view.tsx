@@ -5,10 +5,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { PageHeader, Splash, useOnline } from "@/components/app-shell";
 import { usePremium, type PromoStatus } from "@/components/premium-provider";
-import { Alert, Button, Card } from "@/components/ui";
+import { Alert, Button, Card, cn } from "@/components/ui";
 import { useLocaleState } from "@/i18n/provider";
 import { isDemo } from "@/lib/demo";
-import { FREE_HABIT_LIMIT, PREMIUM_PRICE_EUR } from "@/lib/types";
+import { FREE_HABIT_LIMIT, PAYPAL_ME_URL, PREMIUM_PRICE_EUR, STRIPE_CHECKOUT_ENABLED } from "@/lib/types";
 
 type Msg = { kind: "error" | "success" | "info"; text: string } | null;
 
@@ -164,11 +164,30 @@ export function PremiumView() {
           ))}
         </ul>
 
-        <Button className="mt-6 w-full" onClick={buy} loading={buying} disabled={!online}>
-          {buying ? t("redirecting") : t("buy", { price: fmt.price(price) })}
-        </Button>
-        {!online && <p className="mt-2 text-center text-xs text-muted">{t("offline")}</p>}
-        <p className="mt-3 text-center text-xs text-muted">{t("securePayment")}</p>
+        {STRIPE_CHECKOUT_ENABLED && (
+          <>
+            <Button className="mt-6 w-full" onClick={buy} loading={buying} disabled={!online}>
+              {buying ? t("redirecting") : t("buy", { price: fmt.price(price) })}
+            </Button>
+            {!online && <p className="mt-2 text-center text-xs text-muted">{t("offline")}</p>}
+            <p className="mt-3 text-center text-xs text-muted">{t("securePayment")}</p>
+          </>
+        )}
+
+        <a
+          href={PAYPAL_ME_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(
+            "flex h-12 w-full items-center justify-center rounded-2xl px-5 text-[15px] font-semibold transition active:scale-[0.98]",
+            STRIPE_CHECKOUT_ENABLED
+              ? "mt-4 border border-border bg-surface text-text hover:bg-surface-2"
+              : "mt-6 bg-accent-strong text-white hover:brightness-110",
+          )}
+        >
+          {t("paypalButton", { price: fmt.price(PREMIUM_PRICE_EUR) })}
+        </a>
+        <p className="mt-3 text-center text-xs text-muted">{t("paypalHint", { hours: fmt.num(24) })}</p>
       </Card>
 
       <Card className="mt-4">

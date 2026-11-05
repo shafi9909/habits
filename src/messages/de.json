@@ -246,6 +246,8 @@
     "buy": "Jetzt für {price} kaufen",
     "redirecting": "Weiter zur Zahlung …",
     "securePayment": "Sichere Zahlung über Stripe. Premium gilt für dein Konto auf allen Geräten.",
+    "paypalButton": "Mit PayPal zahlen ({price})",
+    "paypalHint": "Bitte gib bei der Zahlung deine E-Mail-Adresse an. Du bekommst deinen Aktivierungscode innerhalb von {hours} Stunden per E-Mail. Den Code unten unter „Rabattcode eingeben“ einlösen.",
     "activeTitle": "Premium ist aktiv 🎉",
     "activeText": "Danke für deine Unterstützung! Alle Funktionen sind freigeschaltet.",
     "toApp": "Zur App",
