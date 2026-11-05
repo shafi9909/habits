@@ -18,7 +18,8 @@ export type PromoStatus =
   | "error";
 
 export type PromoResponse = { status: PromoStatus; percent?: number; priceEur?: number };
-export type CheckoutResponse = { status: PromoStatus | "redirect"; url?: string };
+export type CreateOrderResponse = { status: PromoStatus | "created"; orderId?: string };
+export type CaptureOrderResponse = { status: PromoStatus | "completed" };
 
 type PremiumState = {
   isPremium: boolean;
@@ -27,8 +28,9 @@ type PremiumState = {
   ready: boolean;
   refresh: () => Promise<void>;
   redeemCode: (code: string) => Promise<PromoResponse>;
-  startCheckout: (code: string | null, locale: string) => Promise<CheckoutResponse>;
-  restore: (sessionId?: string) => Promise<boolean | "error">;
+  createOrder: (code: string | null, locale: string) => Promise<CreateOrderResponse>;
+  captureOrder: (orderId: string) => Promise<CaptureOrderResponse>;
+  restore: () => Promise<boolean | "error">;
   /** Nur Demo: Premium zurücksetzen */
   demoReset: () => void;
 };
@@ -142,23 +144,29 @@ export function PremiumProvider({ userId, children }: { userId: string; children
     [isPremium, refresh, save, userId],
   );
 
-  const startCheckout = useCallback(
-    async (code: string | null, locale: string): Promise<CheckoutResponse> => {
+  const createOrder = useCallback(
+    async (code: string | null, locale: string): Promise<CreateOrderResponse> => {
       if (isDemo()) {
         save(true, new Date().toISOString()); // Zahlung nur simuliert
         return { status: "premium" };
       }
-      const r = await api<CheckoutResponse>("/api/checkout", { code, locale });
+      const r = await api<CreateOrderResponse>("/api/paypal/create-order", { code, locale });
       if (r.status === "premium" || r.status === "already_premium") await refresh();
       return r;
     },
     [refresh, save],
   );
 
+  const captureOrder = useCallback(async (orderId: string): Promise<CaptureOrderResponse> => {
+    const r = await api<CaptureOrderResponse>("/api/paypal/capture-order", { orderId });
+    if (r.status === "completed" || r.status === "already_premium") await refresh();
+    return r;
+  }, [refresh]);
+
   const restore = useCallback(
-    async (sessionId?: string): Promise<boolean | "error"> => {
+    async (): Promise<boolean | "error"> => {
       if (isDemo()) return isPremium;
-      const r = await api<{ premium?: boolean; status?: string }>("/api/premium/restore", { session_id: sessionId });
+      const r = await api<{ premium?: boolean; status?: string }>("/api/premium/restore", {});
       if (r.premium) {
         await refresh();
         return true;
@@ -176,8 +184,8 @@ export function PremiumProvider({ userId, children }: { userId: string; children
   }, [save, userId]);
 
   const value = useMemo(
-    () => ({ isPremium, since, ready, refresh, redeemCode, startCheckout, restore, demoReset }),
-    [isPremium, since, ready, refresh, redeemCode, startCheckout, restore, demoReset],
+    () => ({ isPremium, since, ready, refresh, redeemCode, createOrder, captureOrder, restore, demoReset }),
+    [isPremium, since, ready, refresh, redeemCode, createOrder, captureOrder, restore, demoReset],
   );
   return <Ctx value={value}>{children}</Ctx>;
 }

@@ -1,12 +1,12 @@
 import { serverEnv } from "@/lib/server/env";
 import { json, readBody } from "@/lib/server/http";
-import { MIN_CENTS, discountedCents } from "@/lib/server/stripe";
+import { MIN_CENTS, discountedCents } from "@/lib/server/paypal";
 import { checkPromo, userFromRequest } from "@/lib/server/supabase-admin";
 
 /**
  * Rabattcode prüfen – ausschließlich hier auf dem Server.
  * 100 %: Premium wird sofort freigeschaltet (kein Stripe).
- * Teilrabatt: Antwort mit neuem Preis; bezahlt wird danach über /api/checkout.
+ * Teilrabatt: Antwort mit neuem Preis; beim PayPal-Order-Start wird der Code erneut geprüft.
  */
 export async function POST(req: Request) {
   if (!serverEnv.supabaseUrl || !serverEnv.supabaseSecret) return json({ status: "not_configured" }, 503);

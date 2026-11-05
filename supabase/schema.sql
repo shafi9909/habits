@@ -56,7 +56,7 @@ create table if not exists public.profiles (
   id             uuid primary key references auth.users (id) on delete cascade,
   is_premium     boolean not null default false,
   premium_since  timestamptz,
-  premium_source text,          -- z. B. "stripe:cs_test_…" oder "promo:TEST100"
+  premium_source text,          -- z. B. "paypal:<orderId>" oder "promo:TEST100"
   created_at     timestamptz not null default now()
 );
 
@@ -129,7 +129,28 @@ create table if not exists public.promo_attempts (
 create index if not exists promo_attempts_user_time_idx on public.promo_attempts (user_id, attempted_at);
 
 -- ===========================================================================
--- 6. Server-Funktionen (nur mit Service-Role-Key aufrufbar, nie aus dem Browser)
+-- 6. PayPal-Bestellungen und einmalige Kaufbestätigungen
+-- ===========================================================================
+create table if not exists public.paypal_orders (
+  paypal_order_id text primary key,
+  user_id         uuid not null references auth.users (id) on delete cascade,
+  amount          numeric(10,2) not null check (amount between 0.50 and 2.00),
+  currency        text not null check (currency = 'EUR'),
+  promo_code_id   uuid references public.promo_codes (id) on delete set null,
+  locale          text not null default 'de' check (locale in ('de', 'en', 'fa', 'fr', 'ar')),
+  created_at      timestamptz not null default now(),
+  captured_at     timestamptz
+);
+create index if not exists paypal_orders_user_created_idx on public.paypal_orders (user_id, created_at desc);
+
+create table if not exists public.premium_email_notifications (
+  order_id   text primary key references public.paypal_orders (paypal_order_id) on delete cascade,
+  claimed_at timestamptz not null default now(),
+  sent_at    timestamptz
+);
+
+-- ===========================================================================
+-- 7. Server-Funktionen (nur mit Service-Role-Key aufrufbar, nie aus dem Browser)
 -- ===========================================================================
 
 -- Premium freischalten (Webhook nach Zahlung oder 100-%-Code). Mehrfacher Aufruf ist unschädlich.
@@ -210,7 +231,7 @@ grant execute on function public.grant_premium(uuid, text, uuid) to service_role
 grant execute on function public.check_promo(uuid, text) to service_role;
 
 -- ===========================================================================
--- 7. Row Level Security: jeder Nutzer sieht und ändert nur seine eigenen Zeilen
+-- 8. Row Level Security: jeder Nutzer sieht und ändert nur seine eigenen Zeilen
 -- ===========================================================================
 alter table public.habits enable row level security;
 alter table public.habit_entries enable row level security;
@@ -219,6 +240,10 @@ alter table public.profiles enable row level security;
 alter table public.promo_codes enable row level security;
 alter table public.promo_redemptions enable row level security;
 alter table public.promo_attempts enable row level security;
+alter table public.paypal_orders enable row level security;
+alter table public.premium_email_notifications enable row level security;
+revoke all on public.paypal_orders, public.premium_email_notifications from public, anon, authenticated;
+grant all on public.paypal_orders, public.premium_email_notifications to service_role;
 
 drop policy if exists "habits_select_own" on public.habits;
 drop policy if exists "habits_insert_own" on public.habits;
@@ -265,7 +290,7 @@ create policy "profiles_select_own" on public.profiles
   for select to authenticated using ((select auth.uid()) = id);
 
 -- ===========================================================================
--- 8. Test-Rabattcodes (gültig 1 Jahr, je 100 Einlösungen)
+-- 9. Test-Rabattcodes (gültig 1 Jahr, je 100 Einlösungen)
 -- ===========================================================================
 insert into public.promo_codes (code, rabatt_prozent, max_einloesungen, gueltig_bis)
 select 'TEST100', 100, 100, now() + interval '1 year'

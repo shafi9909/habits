@@ -2,7 +2,7 @@
 
 Gewohnheiten anlegen, täglich abhaken (auch halb), Fortschritt in Diagrammen sehen. Installierbar aufs Handy, Abhaken funktioniert auch offline. Sprachen: Deutsch, Englisch, Persisch, Französisch, Arabisch (inkl. Rechts-nach-links).
 
-**Technik:** Next.js 16 · TypeScript · Tailwind CSS 4 · Supabase (Auth + Postgres) · Recharts · next-intl · Stripe · Vercel
+**Technik:** Next.js 16 · TypeScript · Tailwind CSS 4 · Supabase (Auth + Postgres) · Recharts · next-intl · PayPal · Vercel
 
 ## Lokal starten
 
@@ -12,7 +12,7 @@ cp .env.example .env.local   # Werte eintragen (siehe unten)
 npm run dev                  # http://localhost:3000
 ```
 
-Ohne Supabase/Stripe ausprobieren (Beispieldaten, alles nur im Browser):
+Ohne Supabase/PayPal ausprobieren (Beispieldaten, alles nur im Browser):
 
 ```powershell
 $env:NEXT_PUBLIC_DEMO="1"; npm run dev
@@ -46,29 +46,20 @@ Der Service Worker ist nur im Produktionsmodus aktiv. Zum Testen von PWA und Off
 4. **Client-ID** und **Clientschlüssel** in Supabase unter **Authentication → Sign In / Providers → Google** eintragen.
 5. Im Modus „Testen“ können sich nur eingetragene Testnutzer anmelden. Für alle: **App veröffentlichen**.
 
-### 3. Stripe (Premium, einmalig 2 €)
+### 3. PayPal (Premium, einmalig 2 €)
 
-1. Auf <https://dashboard.stripe.com> ein Konto anlegen, oben **Testmodus** einschalten.
-2. **Developers → API keys**: den **Secret key** (`sk_test_…`) → `STRIPE_SECRET_KEY`.
-   Ein Produkt oder Preis musst du **nicht** anlegen – der Preis (2 €) steht im Code (`PREMIUM_PRICE_EUR` in `src/lib/types.ts`).
-3. **Webhook** (schaltet Premium nach der Zahlung frei):
-   - **Lokal:** [Stripe CLI](https://docs.stripe.com/stripe-cli) installieren, dann
-     `stripe login` und `stripe listen --forward-to localhost:3000/api/stripe/webhook`.
-     Das angezeigte `whsec_…` → `STRIPE_WEBHOOK_SECRET`.
-   - **Vercel:** **Developers → Webhooks → Add endpoint**
-     URL `https://DEINE-APP.vercel.app/api/stripe/webhook`, Events
-     `checkout.session.completed` und `checkout.session.async_payment_succeeded`.
-     Das **Signing secret** (`whsec_…`) → `STRIPE_WEBHOOK_SECRET` in Vercel.
-4. Testzahlung mit Karte `4242 4242 4242 4242`, beliebiges Datum in der Zukunft, beliebige Prüfziffer.
-5. Für echte Zahlungen später: Konto in Stripe verifizieren, auf **Live** umschalten, die `sk_live_…`-Keys und einen Live-Webhook eintragen.
-
-Rabatt-Coupons (z. B. `habits-50-prozent`) legt die App bei Bedarf selbst in Stripe an.
+1. Melde dich auf <https://developer.paypal.com> mit dem PayPal-Konto an, auf dem die Einnahmen eingehen sollen. Für echte Zahlungen muss dieses Konto für den Empfang von Händlerzahlungen eingerichtet sein.
+2. Öffne **Apps & Credentials → Sandbox** und erstelle eine REST-App. Kopiere **Client ID** nach `NEXT_PUBLIC_PAYPAL_CLIENT_ID` und **Secret** nach `PAYPAL_CLIENT_SECRET`. Setze `PAYPAL_ENV=sandbox`. Der Betrag (2 €) wird ausschließlich serverseitig festgelegt.
+3. Lege in der App unter **Webhooks → Add Webhook** die öffentliche URL `https://DEINE-APP.vercel.app/api/paypal/webhook` an und wähle `PAYMENT.CAPTURE.COMPLETED`. Speichere die angezeigte **Webhook ID** als `PAYPAL_WEBHOOK_ID` (nicht die URL). Für lokale Tests brauchst du eine öffentlich erreichbare HTTPS-URL, z. B. einen Tunnel zu `localhost:3000`; verwende dafür die Sandbox-App und ihre eigene Webhook-ID.
+4. Für echte Zahlungen: Unter **Live** eine REST-App für dasselbe PayPal-Empfangskonto anlegen. Live-Client-ID, Live-Secret und Live-Webhook-ID separat kopieren und `PAYPAL_ENV=live` setzen. Live-Webhook ebenfalls auf `/api/paypal/webhook` mit `PAYMENT.CAPTURE.COMPLETED` konfigurieren. Die App-Auszahlungen gehen an das PayPal-Konto, dem die Live-App zugeordnet ist.
+5. Für E-Mail-Bestätigungen in deinem Google-Konto die Bestätigung in zwei Schritten aktivieren und ein **App-Passwort** erzeugen. Trage die Gmail-Adresse in `SMTP_USER` und das App-Passwort in `SMTP_PASS` ein. Verwende nicht dein normales Google-Passwort.
+6. Im Supabase SQL Editor die aktualisierte [`supabase/schema.sql`](supabase/schema.sql) erneut ausführen. Sie ergänzt Bestell- und E-Mail-Idempotenz-Tabellen; bestehende Nutzerdaten bleiben erhalten.
 
 ### 4. Deployment auf Vercel
 
 1. Projekt nach GitHub pushen und in Vercel importieren.
-2. **Settings → Environment Variables**: alle Werte aus `.env.example` eintragen (ohne `NEXT_PUBLIC_DEMO`).
-3. Die Vercel-URL in Supabase (Site URL + Redirect URLs), Google (JavaScript-Quellen) und Stripe (Webhook) eintragen.
+2. **Settings → Environment Variables**: Supabase-Werte, `NEXT_PUBLIC_PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID`, `PAYPAL_ENV`, `SMTP_USER` und `SMTP_PASS` eintragen. PayPal-Sandbox-Werte für Preview/Tests und Live-Werte nur für Production verwenden; `NEXT_PUBLIC_DEMO` nicht setzen.
+3. Nach dem Eintragen neu deployen. Die Vercel-URL außerdem in Supabase (Site URL + Redirect URLs), Google (JavaScript-Quellen) und als PayPal-Webhook-URL eintragen.
 
 ## Rabattcodes verwalten
 
@@ -93,7 +84,7 @@ order by r.redeemed_at desc;
 ```
 
 - `max_einloesungen` / `gueltig_bis` leer lassen = unbegrenzt.
-- Teilrabatte müssen einen Restbetrag von mindestens 0,50 € ergeben (Stripe-Minimum) → bei 2 € also höchstens 75 %.
+- Teilrabatte müssen einen Restbetrag von mindestens 0,50 € ergeben → bei 2 € also höchstens 75 %. Ein 50-%-Code ergibt 1,00 €.
 - Zum Testen sind `TEST100` (100 %) und `TEST50` (50 %) angelegt – vor dem Livegang deaktivieren.
 - Schutz: höchstens 5 Fehlversuche pro Stunde und Nutzer; jeder Nutzer kann einen Code nur einmal einlösen.
 
@@ -112,7 +103,7 @@ Grenze und Preis: `FREE_HABIT_LIMIT` / `PREMIUM_PRICE_EUR` in `src/lib/types.ts`
 |---|---|
 | `src/app/(app)/` | Heute, Kalender, Statistik, Habits, Profil, Premium (nur angemeldet) |
 | `src/app/(auth)/` | Login, Registrieren, Passwort vergessen |
-| `src/app/api/` | Server: Rabattcode, Checkout, Stripe-Webhook, Kauf wiederherstellen |
+| `src/app/api/` | Server: Rabattcode, PayPal-Bestellung/Capture/Webhook, Kauf wiederherstellen |
 | `src/lib/server/` | Nur-Server-Code mit geheimen Keys (`import "server-only"`) |
 | `src/messages/*.json` | Übersetzungen (de, en, fa, fr, ar) |
 | `src/i18n/` | Sprache erkennen/speichern, RTL, Datums- und Zahlenformate |

@@ -48,3 +48,60 @@ export async function grantPremium(userId: string, source: string, codeId?: stri
   });
   if (error) throw error;
 }
+
+export type PaypalOrderRecord = {
+  paypal_order_id: string;
+  user_id: string;
+  amount: number;
+  currency: string;
+  promo_code_id: string | null;
+  locale: string;
+  created_at: string;
+};
+
+export async function recordPaypalOrder(order: PaypalOrderRecord) {
+  const { error } = await supabaseAdmin().from("paypal_orders").insert(order);
+  if (error) throw error;
+}
+
+export async function paypalOrderRecord(orderId: string) {
+  const { data, error } = await supabaseAdmin()
+    .from("paypal_orders")
+    .select("paypal_order_id,user_id,amount,currency,promo_code_id,locale,created_at")
+    .eq("paypal_order_id", orderId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function paypalOrdersForUser(userId: string) {
+  const { data, error } = await supabaseAdmin()
+    .from("paypal_orders")
+    .select("paypal_order_id,user_id,amount,currency,promo_code_id,locale,created_at")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(25);
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function setPaypalOrderCaptured(orderId: string) {
+  const { error } = await supabaseAdmin()
+    .from("paypal_orders")
+    .update({ captured_at: new Date().toISOString() })
+    .eq("paypal_order_id", orderId)
+    .is("captured_at", null);
+  if (error) throw error;
+}
+
+export async function claimPremiumEmail(orderId: string): Promise<boolean> {
+  const { error } = await supabaseAdmin().from("premium_email_notifications").insert({ order_id: orderId });
+  if (error?.code === "23505") return false;
+  if (error) throw error;
+  return true;
+}
+
+export async function removePremiumEmailClaim(orderId: string) {
+  const { error } = await supabaseAdmin().from("premium_email_notifications").delete().eq("order_id", orderId);
+  if (error) throw error;
+}

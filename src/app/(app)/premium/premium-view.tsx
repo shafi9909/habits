@@ -2,13 +2,14 @@
 
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { PayPalButtons, PayPalScriptProvider } from "@paypal/react-paypal-js";
 import { PageHeader, Splash, useOnline } from "@/components/app-shell";
 import { usePremium, type PromoStatus } from "@/components/premium-provider";
-import { Alert, Button, Card, cn } from "@/components/ui";
+import { Alert, Button, Card } from "@/components/ui";
 import { useLocaleState } from "@/i18n/provider";
 import { isDemo } from "@/lib/demo";
-import { FREE_HABIT_LIMIT, PAYPAL_ME_URL, PREMIUM_PRICE_EUR, STRIPE_CHECKOUT_ENABLED } from "@/lib/types";
+import { FREE_HABIT_LIMIT, PREMIUM_PRICE_EUR } from "@/lib/types";
 
 type Msg = { kind: "error" | "success" | "info"; text: string } | null;
 
@@ -27,7 +28,7 @@ const STATUS_KEY: Partial<Record<PromoStatus, string>> = {
 export function PremiumView() {
   const t = useTranslations("premium");
   const { fmt, locale } = useLocaleState();
-  const { isPremium, ready, redeemCode, startCheckout, restore } = usePremium();
+  const { isPremium, ready, redeemCode, createOrder, captureOrder } = usePremium();
   const online = useOnline();
 
   const [code, setCode] = useState("");
@@ -35,32 +36,8 @@ export function PremiumView() {
   const [msg, setMsg] = useState<Msg>(null);
   const [checking, setChecking] = useState(false);
   const [buying, setBuying] = useState(false);
-  const [returnState, setReturnState] = useState<"success" | "slow" | "cancel" | null>(null);
-  const handledReturn = useRef(false);
-
-  // Rücksprung von Stripe: ?status=success&session_id=… oder ?status=cancel
-  useEffect(() => {
-    if (handledReturn.current) return;
-    handledReturn.current = true;
-    const params = new URLSearchParams(window.location.search);
-    const status = params.get("status");
-    const sessionId = params.get("session_id") ?? undefined;
-    window.history.replaceState(null, "", "/premium");
-    if (status === "cancel") {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- URL ist erst im Browser bekannt
-      setReturnState("cancel");
-    } else if (status === "success") {
-      setReturnState("success");
-      // Der Webhook kann ein paar Sekunden brauchen – solange direkt bei Stripe nachfragen
-      void (async () => {
-        for (let i = 0; i < 6; i++) {
-          if ((await restore(sessionId)) === true) return;
-          await new Promise((r) => setTimeout(r, 2000));
-        }
-        setReturnState("slow");
-      })();
-    }
-  }, [restore]);
+  const [returnState, setReturnState] = useState(false);
+  const paypalClientId = process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID;
 
   if (!ready) return <Splash />;
 
@@ -90,16 +67,13 @@ export function PremiumView() {
     }
   }
 
-  async function buy() {
+  async function buyDemo() {
     setBuying(true);
     setMsg(null);
     try {
-      const r = await startCheckout(discount?.code ?? null, locale);
-      if (r.status === "redirect" && r.url) {
-        window.location.href = r.url; // weiter zu Stripe Checkout
-        return;
-      }
-      if (r.status !== "premium") show(r.status as PromoStatus);
+      const r = await createOrder(discount?.code ?? null, locale);
+      if (r.status === "premium") setReturnState(true);
+      else show(r.status as PromoStatus);
     } catch {
       show("error");
     }
@@ -133,9 +107,7 @@ export function PremiumView() {
     <>
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
 
-      {returnState === "success" && <Alert kind="success">{t("success")}</Alert>}
-      {returnState === "slow" && <Alert kind="info">{t("successSlow")}</Alert>}
-      {returnState === "cancel" && <Alert kind="info">{t("cancelled")}</Alert>}
+      {returnState && <Alert kind="success">{t("success")}</Alert>}
       {isDemo() && (
         <div className="mt-3">
           <Alert kind="info">{t("demo")}</Alert>
@@ -164,30 +136,59 @@ export function PremiumView() {
           ))}
         </ul>
 
-        {STRIPE_CHECKOUT_ENABLED && (
-          <>
-            <Button className="mt-6 w-full" onClick={buy} loading={buying} disabled={!online}>
-              {buying ? t("redirecting") : t("buy", { price: fmt.price(price) })}
-            </Button>
-            {!online && <p className="mt-2 text-center text-xs text-muted">{t("offline")}</p>}
-            <p className="mt-3 text-center text-xs text-muted">{t("securePayment")}</p>
-          </>
+        {isDemo() ? (
+          <Button className="mt-6 w-full" onClick={buyDemo} loading={buying}>
+            {t("buy", { price: fmt.price(price) })}
+          </Button>
+        ) : paypalClientId ? (
+          <div className="mt-6">
+            <PayPalScriptProvider options={{ clientId: paypalClientId, currency: "EUR", intent: "capture" }}>
+              <PayPalButtons
+                disabled={!online || buying}
+                style={{ layout: "vertical", label: "paypal", shape: "rect" }}
+                createOrder={async () => {
+                  setBuying(true);
+                  setMsg(null);
+                  try {
+                    const result = await createOrder(discount?.code ?? null, locale);
+                    if (result.status === "created" && result.orderId) return result.orderId;
+                    show(result.status as PromoStatus);
+                    throw new Error(`PayPal order creation failed: ${result.status}`);
+                  } finally {
+                    setBuying(false);
+                  }
+                }}
+                onApprove={async (data) => {
+                  setBuying(true);
+                  setMsg(null);
+                  try {
+                    const result = await captureOrder(data.orderID);
+                    if (result.status === "completed") {
+                      setReturnState(true);
+                    } else {
+                      show(result.status as PromoStatus);
+                    }
+                  } catch {
+                    show("error");
+                  } finally {
+                    setBuying(false);
+                  }
+                }}
+                onError={(error) => {
+                  console.error("[paypal:buttons]", error);
+                  setBuying(false);
+                  show("error");
+                }}
+              />
+            </PayPalScriptProvider>
+          </div>
+        ) : (
+          <div className="mt-6">
+            <Alert kind="info">{t("notConfigured")}</Alert>
+          </div>
         )}
-
-        <a
-          href={PAYPAL_ME_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={cn(
-            "flex h-12 w-full items-center justify-center rounded-2xl px-5 text-[15px] font-semibold transition active:scale-[0.98]",
-            STRIPE_CHECKOUT_ENABLED
-              ? "mt-4 border border-border bg-surface text-text hover:bg-surface-2"
-              : "mt-6 bg-accent-strong text-white hover:brightness-110",
-          )}
-        >
-          {t("paypalButton", { price: fmt.price(PREMIUM_PRICE_EUR) })}
-        </a>
-        <p className="mt-3 text-center text-xs text-muted">{t("paypalHint", { hours: fmt.num(24) })}</p>
+        {!online && <p className="mt-2 text-center text-xs text-muted">{t("offline")}</p>}
+        <p className="mt-3 text-center text-xs text-muted">{t("securePayment")}</p>
       </Card>
 
       <Card className="mt-4">
