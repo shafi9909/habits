@@ -31,8 +31,7 @@
     "saveHabit": "Das Habit konnte nicht gespeichert werden.",
     "saveChanges": "Die Änderungen konnten nicht gespeichert werden.",
     "deleteHabit": "Das Habit konnte nicht gelöscht werden.",
-    "migration": "Die Datenbank ist nicht auf dem neuesten Stand. Führe supabase/schema.sql im Supabase SQL Editor erneut aus.",
-    "habitLimit": "In der kostenlosen Version sind bis zu {limit} Habits möglich. Mit Premium sind es unbegrenzt viele."
+    "migration": "Die Datenbank ist nicht auf dem neuesten Stand. Führe supabase/schema.sql im Supabase SQL Editor erneut aus."
   },
   "today": {
     "title": "Heute",
@@ -85,10 +84,7 @@
     "newTitle": "Neues Habit",
     "editTitle": "Habit bearbeiten",
     "deleteTitle": "Habit löschen?",
-    "deleteText": "<b>{name}</b> und alle erledigten Tage werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
-    "limitTitle": "Mehr Habits mit Premium",
-    "limitText": "In der kostenlosen Version kannst du bis zu {limit} Habits anlegen. Mit Premium sind es unbegrenzt viele – einmalig für {price}.",
-    "limitCta": "Premium ansehen"
+    "deleteText": "<b>{name}</b> und alle erledigten Tage werden endgültig gelöscht. Das lässt sich nicht rückgängig machen."
   },
   "form": {
     "preview": "Vorschau",
@@ -125,15 +121,19 @@
     "currentStreak": "Aktuelle Serie",
     "bestStreak": "Beste Serie",
     "rateTitle": "Erfolgsquote",
-    "week": "Woche",
-    "month": "Monat",
-    "chartAriaWeek": "Erfolgsquote pro Woche in Prozent, je Habit und gesamt",
-    "chartAriaMonth": "Erfolgsquote pro Monat in Prozent, je Habit und gesamt",
+    "periodWeek": "Woche",
+    "periodMonth": "Monat",
+    "periodQuarter": "3 Monate",
+    "periodHalfYear": "6 Monate",
+    "periodYear": "1 Jahr",
+    "chartAria": "Erfüllungsquote in Prozent, je Habit und gesamt",
+    "chartNoData": "Sobald du deinen ersten Habit-Tag einträgst, erscheint hier dein Verlauf.",
     "total": "Gesamt",
     "legendAria": "Linien ein- und ausblenden",
     "nothingVisible": "Tippe unten auf ein Habit, um es einzublenden.",
-    "rateFootnote": "Erledigte ÷ geplante Tage. Es zählen nur die gewählten Wochentage ab dem Tag, an dem ein Habit angelegt wurde. Halb erledigt zählt als ½.",
-    "weekOf": "Woche ab {date}",
+    "rateFootnote": "Erledigte ÷ geplante Tage. Es zählen nur die gewählten Wochentage ab dem Anlegedatum. Die Linien starten mit dem ersten Eintrag; halb erledigt zählt als ½.",
+    "weekOf": "Woche {week}",
+    "weekNumber": "KW {week}",
     "notPlanned": "nicht geplant",
     "doneTitle": "Erledigte Tage",
     "range30": "30 Tage",
@@ -143,10 +143,20 @@
     "streaks": "Serien",
     "colHabit": "Habit",
     "colCurrent": "Aktuell",
-    "colBest": "Beste",
-    "lockedTitle": "Statistik mit Premium",
-    "lockedText": "Sieh dir an, wie sich deine Gewohnheiten entwickeln: Erfolgsquote pro Habit, erledigte Tage und deine längsten Serien.",
-    "lockedCta": "Premium freischalten"
+    "colBest": "Beste"
+  },
+  "support": {
+    "link": "Gefällt dir Habits? Unterstütze mich mit einem Trinkgeld ☕",
+    "title": "Habits unterstützen",
+    "description": "Wenn dir Habits gefällt, kannst du mich mit einem freiwilligen Trinkgeld unterstützen. Die App bleibt für alle kostenlos.",
+    "amount": "{amount} €",
+    "customAmount": "Eigener Betrag"
+  },
+  "milestone": {
+    "title": "{days} Tage am Stück!",
+    "message": "Eine deiner Gewohnheiten hat diese Serie erreicht. Stark drangeblieben!",
+    "close": "Hinweis schließen",
+    "never": "Nicht mehr anzeigen"
   },
   "profile": {
     "title": "Profil",
@@ -166,16 +176,7 @@
     "syncNow": "Jetzt synchronisieren",
     "syncing": "Synchronisiere …",
     "logout": "Abmelden",
-    "demoReset": "Demo zurücksetzen",
-    "premium": "Premium",
-    "premiumActive": "Premium aktiv",
-    "premiumSince": "Seit {date}",
-    "premiumFree": "Du nutzt die kostenlose Version (bis zu {limit} Habits, ohne Statistik).",
-    "premiumBuy": "Premium freischalten",
-    "restore": "Kauf wiederherstellen",
-    "restoring": "Wird geprüft …",
-    "restoreNone": "Für dieses Konto wurde kein Kauf gefunden.",
-    "restoreOk": "Dein Kauf wurde wiederhergestellt 🎉"
+    "demoReset": "Demo zurücksetzen"
   },
   "install": {
     "button": "App installieren",
@@ -235,40 +236,5 @@
     "errProviderDisabled": "Die Google-Anmeldung ist in Supabase noch nicht aktiviert.",
     "errNetwork": "Keine Verbindung zum Server. Bist du online?",
     "errMismatch": "Die Passwörter stimmen nicht überein."
-  },
-  "premium": {
-    "title": "Premium freischalten",
-    "subtitle": "Einmal zahlen, für immer nutzen.",
-    "priceOnce": "einmalig · kein Abo",
-    "benefitHabits": "Unbegrenzt viele Habits (kostenlos: {limit})",
-    "benefitStats": "Statistik mit Erfolgsquote, erledigten Tagen und Serien",
-    "benefitSupport": "Du unterstützt die Weiterentwicklung der App",
-    "buy": "Jetzt für {price} kaufen",
-    "redirecting": "Weiter zur Zahlung …",
-    "securePayment": "Sichere Zahlung über PayPal. Premium wird nach der Zahlung automatisch für dein Konto freigeschaltet.",
-    "paypalButton": "Mit PayPal zahlen ({price})",
-    "paypalHint": "Einmalige Zahlung über PayPal; Premium wird automatisch freigeschaltet.",
-    "activeTitle": "Premium ist aktiv 🎉",
-    "activeText": "Danke für deine Unterstützung! Alle Funktionen sind freigeschaltet.",
-    "toApp": "Zur App",
-    "success": "Danke! Deine Zahlung war erfolgreich – Premium wird freigeschaltet …",
-    "successSlow": "Die Zahlung wird noch bestätigt. Das kann einen Moment dauern.",
-    "cancelled": "Zahlung abgebrochen – es wurde nichts berechnet.",
-    "promoLabel": "Rabattcode eingeben",
-    "promoPlaceholder": "z. B. SOMMER50",
-    "promoApply": "Einlösen",
-    "promoPremium": "Premium freigeschaltet 🎉",
-    "promoDiscount": "{percent} Rabatt – du zahlst nur {price}.",
-    "promoInvalid": "Code ungültig.",
-    "promoExpired": "Code abgelaufen.",
-    "promoUsedUp": "Dieser Code wurde schon zu oft eingelöst.",
-    "promoAlreadyRedeemed": "Diesen Code hast du schon eingelöst.",
-    "promoRateLimited": "Zu viele Fehlversuche. Bitte versuch es in einer Stunde noch einmal.",
-    "promoRemove": "Code entfernen",
-    "alreadyPremium": "Premium ist bei dir schon aktiv.",
-    "notConfigured": "Zahlungen sind auf diesem Server noch nicht eingerichtet.",
-    "serverError": "Das hat leider nicht geklappt. Bitte versuch es später noch einmal.",
-    "offline": "Für den Kauf brauchst du eine Internetverbindung.",
-    "demo": "Demo-Modus: Zahlung und Rabattcodes werden nur simuliert (Codes: TEST100, TEST50)."
   }
 }

@@ -5,21 +5,23 @@ import { useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { cn } from "@/components/ui";
 import { useLocaleState } from "@/i18n/provider";
-import type { RatePoint } from "@/lib/stats";
+import { fromKey } from "@/lib/dates";
+import type { RatePoint, TrendRange } from "@/lib/stats";
 import type { Habit } from "@/lib/types";
 
 const TOTAL = "__gesamt";
 const TOTAL_COLOR = "var(--muted)";
 
 /**
- * Erfolgsquote pro Woche/Monat: eine Linie pro Habit (in seiner Farbe) plus die Gesamtquote
+ * Erfolgsquote pro Zeitraum: eine Linie pro Habit (in seiner Farbe) plus die Gesamtquote
  * als graue, gestrichelte Linie. Chips darunter blenden einzelne Linien ein und aus.
  * Die Zeitachse läuft auch bei RTL von links nach rechts (wie in Diagrammen üblich);
  * Tooltip und Legende folgen der Leserichtung.
  */
-export function RateChart({ data, habits, mode }: { data: RatePoint[]; habits: Habit[]; mode: "week" | "month" }) {
+export function RateChart({ data, habits, period }: { data: RatePoint[]; habits: Habit[]; period: TrendRange }) {
   const t = useTranslations("stats");
   const { fmt } = useLocaleState();
+  const granularity = period === "week" || period === "month" ? "day" : period === "year" ? "month" : "week";
   // Ausgeblendete Linien merken (neue Habits sind dadurch automatisch sichtbar)
   const [hidden, setHidden] = useState<Set<string>>(() => new Set());
   const toggle = (id: string) =>
@@ -33,11 +35,16 @@ export function RateChart({ data, habits, mode }: { data: RatePoint[]; habits: H
   const visibleHabits = habits.filter((h) => !hidden.has(h.id));
   const showTotal = !hidden.has(TOTAL);
   const nothingVisible = visibleHabits.length === 0 && !showTotal;
-  const label = (start: string) => (mode === "week" ? fmt.dayMonth(start) : fmt.monthShort(start));
+  const label = (start: string) =>
+    granularity === "day" ? fmt.dayMonth(start) : granularity === "week" ? t("weekNumber", { week: fmt.num(isoWeek(start)) }) : fmt.monthShort(start);
+
+  if (data.length === 0) {
+    return <p className="py-12 text-center text-sm text-muted">{t("chartNoData")}</p>;
+  }
 
   return (
     <>
-      <div dir="ltr" className="relative h-56" role="img" aria-label={mode === "week" ? t("chartAriaWeek") : t("chartAriaMonth")}>
+      <div dir="ltr" className="relative h-56 w-full min-w-0" role="img" aria-label={t("chartAria")}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
             <CartesianGrid vertical={false} stroke="var(--border)" />
@@ -60,7 +67,7 @@ export function RateChart({ data, habits, mode }: { data: RatePoint[]; habits: H
               tick={{ fill: "var(--muted)", fontSize: 11 }}
             />
             <Tooltip
-              content={<RateTooltip habits={habits} hidden={hidden} mode={mode} />}
+              content={<RateTooltip habits={habits} hidden={hidden} period={period} />}
               cursor={{ stroke: "var(--muted)", strokeWidth: 1, strokeDasharray: "3 3" }}
               allowEscapeViewBox={{ x: false, y: true }}
               wrapperStyle={{ zIndex: 20, outline: "none" }}
@@ -74,7 +81,6 @@ export function RateChart({ data, habits, mode }: { data: RatePoint[]; habits: H
                 name={h.name}
                 stroke={h.color}
                 strokeWidth={2}
-                connectNulls
                 dot={{ r: 2.5, fill: h.color, stroke: h.color, strokeWidth: 0 }}
                 activeDot={{ r: 4.5, fill: h.color, stroke: "var(--surface)", strokeWidth: 2 }}
                 isAnimationActive={false}
@@ -174,18 +180,24 @@ function RateTooltip({
   payload,
   habits,
   hidden,
-  mode,
-}: TipProps & { habits: Habit[]; hidden: Set<string>; mode: "week" | "month" }) {
+  period,
+}: TipProps & { habits: Habit[]; hidden: Set<string>; period: TrendRange }) {
   const t = useTranslations("stats");
   const { fmt, dir } = useLocaleState();
   if (!active || !payload?.length) return null;
   const p = payload[0].payload;
+  const title =
+    period === "week" || period === "month"
+      ? fmt.dateLong(p.start)
+      : period === "year"
+        ? fmt.monthYear(fromKey(p.start))
+        : t("weekOf", { week: t("weekNumber", { week: fmt.num(isoWeek(p.start)) }) });
   // Höchste Quote zuerst, nicht geplante ans Ende
   const rows = [...habits].sort((a, b) => (p.habits[b.id]?.quote ?? -1) - (p.habits[a.id]?.quote ?? -1));
 
   return (
     <div dir={dir} className="w-56 max-w-[calc(100vw-3rem)] rounded-xl border border-border bg-surface px-3 py-2 text-xs shadow-lg">
-      <p className="font-semibold">{mode === "week" ? t("weekOf", { date: fmt.dayMonth(p.start) }) : fmt.monthYear(new Date(`${p.start}T00:00:00`))}</p>
+      <p className="font-semibold">{title}</p>
       <div className="mt-1 flex items-center gap-2 border-b border-border pb-1.5">
         <svg width="12" height="6" aria-hidden className="shrink-0">
           <line x1="0" y1="3" x2="12" y2="3" stroke={TOTAL_COLOR} strokeWidth="2.5" strokeDasharray="3 2" />
@@ -221,4 +233,12 @@ function RateTooltip({
       </ul>
     </div>
   );
+}
+
+function isoWeek(key: string): number {
+  const date = new Date(`${key}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + 3 - ((date.getUTCDay() + 6) % 7));
+  const firstThursday = new Date(Date.UTC(date.getUTCFullYear(), 0, 4));
+  firstThursday.setUTCDate(firstThursday.getUTCDate() + 3 - ((firstThursday.getUTCDay() + 6) % 7));
+  return 1 + Math.round((date.getTime() - firstThursday.getTime()) / 604_800_000);
 }

@@ -31,8 +31,7 @@
     "saveHabit": "Couldn't save the habit.",
     "saveChanges": "Couldn't save your changes.",
     "deleteHabit": "Couldn't delete the habit.",
-    "migration": "The database is out of date. Run supabase/schema.sql again in the Supabase SQL Editor.",
-    "habitLimit": "The free version includes up to {limit} habits. Go Premium for unlimited habits."
+    "migration": "The database is out of date. Run supabase/schema.sql again in the Supabase SQL Editor."
   },
   "today": {
     "title": "Today",
@@ -85,10 +84,7 @@
     "newTitle": "New habit",
     "editTitle": "Edit habit",
     "deleteTitle": "Delete habit?",
-    "deleteText": "<b>{name}</b> and all its check-ins will be deleted for good. This can't be undone.",
-    "limitTitle": "More habits with Premium",
-    "limitText": "The free version lets you create up to {limit} habits. Premium gives you unlimited habits – a one-time payment of {price}.",
-    "limitCta": "See Premium"
+    "deleteText": "<b>{name}</b> and all its check-ins will be deleted for good. This can't be undone."
   },
   "form": {
     "preview": "Preview",
@@ -125,15 +121,19 @@
     "currentStreak": "Current streak",
     "bestStreak": "Best streak",
     "rateTitle": "Success rate",
-    "week": "Week",
-    "month": "Month",
-    "chartAriaWeek": "Weekly success rate in percent, per habit and overall",
-    "chartAriaMonth": "Monthly success rate in percent, per habit and overall",
+    "periodWeek": "Week",
+    "periodMonth": "Month",
+    "periodQuarter": "3 months",
+    "periodHalfYear": "6 months",
+    "periodYear": "1 year",
+    "chartAria": "Completion rate in percent, per habit and overall",
+    "chartNoData": "Your history will appear here after your first habit check-in.",
     "total": "Overall",
     "legendAria": "Show or hide lines",
     "nothingVisible": "Tap a habit below to show it.",
-    "rateFootnote": "Days done ÷ days planned. Only the chosen weekdays count, starting from the day a habit was created. Half done counts as ½.",
-    "weekOf": "Week of {date}",
+    "rateFootnote": "Days done ÷ days planned. Only chosen weekdays from the creation date count. Lines start with the first check-in; half done counts as ½.",
+    "weekOf": "Week {week}",
+    "weekNumber": "W{week}",
     "notPlanned": "not planned",
     "doneTitle": "Days done",
     "range30": "30 days",
@@ -143,10 +143,20 @@
     "streaks": "Streaks",
     "colHabit": "Habit",
     "colCurrent": "Current",
-    "colBest": "Best",
-    "lockedTitle": "Stats with Premium",
-    "lockedText": "See how your habits are going: success rate per habit, days done and your longest streaks.",
-    "lockedCta": "Unlock Premium"
+    "colBest": "Best"
+  },
+  "support": {
+    "link": "Enjoying Habits? Support me with a tip ☕",
+    "title": "Support Habits",
+    "description": "If you enjoy Habits, you can support me with an optional tip. The app remains free for everyone.",
+    "amount": "€{amount}",
+    "customAmount": "Custom amount"
+  },
+  "milestone": {
+    "title": "{days} days in a row!",
+    "message": "One of your habits has reached this streak. Great persistence!",
+    "close": "Close notice",
+    "never": "Don't show again"
   },
   "profile": {
     "title": "Profile",
@@ -166,16 +176,7 @@
     "syncNow": "Sync now",
     "syncing": "Syncing …",
     "logout": "Sign out",
-    "demoReset": "Reset demo",
-    "premium": "Premium",
-    "premiumActive": "Premium active",
-    "premiumSince": "Since {date}",
-    "premiumFree": "You're on the free version (up to {limit} habits, no stats).",
-    "premiumBuy": "Unlock Premium",
-    "restore": "Restore purchase",
-    "restoring": "Checking …",
-    "restoreNone": "No purchase found for this account.",
-    "restoreOk": "Your purchase has been restored 🎉"
+    "demoReset": "Reset demo"
   },
   "install": {
     "button": "Install app",
@@ -235,40 +236,5 @@
     "errProviderDisabled": "Google sign-in hasn't been enabled in Supabase yet.",
     "errNetwork": "Can't reach the server. Are you online?",
     "errMismatch": "The passwords don't match."
-  },
-  "premium": {
-    "title": "Unlock Premium",
-    "subtitle": "Pay once, keep it forever.",
-    "priceOnce": "one-time · no subscription",
-    "benefitHabits": "Unlimited habits (free: {limit})",
-    "benefitStats": "Stats with success rate, days done and streaks",
-    "benefitSupport": "You support the app's future development",
-    "buy": "Buy now for {price}",
-    "redirecting": "Going to checkout …",
-    "securePayment": "Secure payment with PayPal. Premium is unlocked for your account automatically after payment.",
-    "paypalButton": "Pay with PayPal ({price})",
-    "paypalHint": "One-time payment with PayPal; Premium is unlocked automatically.",
-    "activeTitle": "Premium is active 🎉",
-    "activeText": "Thanks for your support! Everything is unlocked.",
-    "toApp": "Back to the app",
-    "success": "Thank you! Your payment went through – unlocking Premium …",
-    "successSlow": "Your payment is still being confirmed. This can take a moment.",
-    "cancelled": "Payment cancelled – you haven't been charged.",
-    "promoLabel": "Enter a promo code",
-    "promoPlaceholder": "e.g. SUMMER50",
-    "promoApply": "Apply",
-    "promoPremium": "Premium unlocked 🎉",
-    "promoDiscount": "{percent} off – you only pay {price}.",
-    "promoInvalid": "Invalid code.",
-    "promoExpired": "This code has expired.",
-    "promoUsedUp": "This code has reached its limit.",
-    "promoAlreadyRedeemed": "You've already used this code.",
-    "promoRateLimited": "Too many failed attempts. Please try again in an hour.",
-    "promoRemove": "Remove code",
-    "alreadyPremium": "You already have Premium.",
-    "notConfigured": "Payments haven't been set up on this server yet.",
-    "serverError": "That didn't work. Please try again later.",
-    "offline": "You need an internet connection to buy.",
-    "demo": "Demo mode: payment and promo codes are only simulated (codes: TEST100, TEST50)."
   }
 }

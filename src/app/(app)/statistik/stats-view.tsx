@@ -1,38 +1,59 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { PageHeader, Splash } from "@/components/app-shell";
+import { useAuth } from "@/components/auth-provider";
 import { useHabits } from "@/components/habit-store";
 import { HabitIcon } from "@/components/habit-row";
-import { usePremium } from "@/components/premium-provider";
 import { Card, cn } from "@/components/ui";
 import { useToday } from "@/components/use-today";
 import { useLocaleState } from "@/i18n/provider";
 import { addDays } from "@/lib/dates";
-import { bestStreak, countBetween, countInRange, currentStreak, successRate } from "@/lib/stats";
+import { bestStreak, countBetween, countInRange, currentStreak, trendRate, type TrendRange } from "@/lib/stats";
 import { RateChart } from "./rate-chart";
 
 const RANGES = [
+  { key: "week", label: "periodWeek" },
+  { key: "month", label: "periodMonth" },
+  { key: "quarter", label: "periodQuarter" },
+  { key: "halfYear", label: "periodHalfYear" },
+  { key: "year", label: "periodYear" },
+] as const;
+const BAR_RANGES = [
   { key: "range30", days: 30 },
   { key: "range90", days: 90 },
   { key: "rangeAll", days: null },
 ] as const;
+const isTrendRange = (value: string): value is TrendRange => RANGES.some((range) => range.key === value);
 
 export function StatsView() {
   const { habits, entries, loading } = useHabits();
-  const { isPremium, ready } = usePremium();
+  const { user } = useAuth();
   const t = useTranslations("stats");
   const today = useToday();
-  const [mode, setMode] = useState<"week" | "month">("week");
-  const [range, setRange] = useState<(typeof RANGES)[number]>(RANGES[0]);
+  const [period, setPeriod] = useState<TrendRange>(() => {
+    try {
+      const saved = localStorage.getItem(`stats-period:${user?.id ?? "guest"}`);
+      return saved && isTrendRange(saved) ? saved : "month";
+    } catch {
+      return "month";
+    }
+  });
+  const [barRange, setBarRange] = useState<(typeof BAR_RANGES)[number]>(BAR_RANGES[0]);
 
   const rate = useMemo(
-    () => successRate(habits, entries, today, mode, mode === "week" ? 8 : 6),
-    [habits, entries, today, mode],
+    () => trendRate(habits, entries, today, period),
+    [habits, entries, today, period],
   );
+
+  const changePeriod = (value: TrendRange) => {
+    setPeriod(value);
+    try {
+      localStorage.setItem(`stats-period:${user?.id ?? "guest"}`, value);
+    } catch {}
+  };
 
   // Quote der letzten 30 Tage über alle Habits
   const last30 = useMemo(() => {
@@ -48,18 +69,16 @@ export function StatsView() {
           id: h.id,
           habit: h,
           name: `${h.icon} ${h.name}`,
-          tage: countInRange(days, today, range.days),
+          tage: countInRange(days, today, barRange.days),
           color: h.color,
           current: currentStreak(h, days, today),
           best: bestStreak(h, days),
         };
       }),
-    [habits, entries, today, range],
+    [habits, entries, today, barRange],
   );
 
-  if (loading || !ready) return <Splash />;
-
-  if (!isPremium) return <Locked />;
+  if (loading) return <Splash />;
 
   if (habits.length === 0) {
     return (
@@ -74,14 +93,14 @@ export function StatsView() {
   const topBest = Math.max(0, ...perHabit.map((p) => p.best));
   const sortedBars = [...perHabit].sort((a, b) => b.tage - a.tage);
 
-  return <Stats {...{ mode, setMode, range, setRange, rate, last30, perHabit, topCurrent, topBest, sortedBars, habits }} />;
+  return <Stats {...{ period, changePeriod, barRange, setBarRange, rate, last30, perHabit, topCurrent, topBest, sortedBars, habits }} />;
 }
 
 function Stats({
-  mode,
-  setMode,
-  range,
-  setRange,
+  period,
+  changePeriod,
+  barRange,
+  setBarRange,
   rate,
   last30,
   perHabit,
@@ -90,11 +109,11 @@ function Stats({
   sortedBars,
   habits,
 }: {
-  mode: "week" | "month";
-  setMode: (m: "week" | "month") => void;
-  range: (typeof RANGES)[number];
-  setRange: (r: (typeof RANGES)[number]) => void;
-  rate: ReturnType<typeof successRate>;
+  period: TrendRange;
+  changePeriod: (period: TrendRange) => void;
+  barRange: (typeof BAR_RANGES)[number];
+  setBarRange: (range: (typeof BAR_RANGES)[number]) => void;
+  rate: ReturnType<typeof trendRate>;
   last30: number;
   perHabit: { id: string; habit: import("@/lib/types").Habit; name: string; tage: number; color: string; current: number; best: number }[];
   topCurrent: number;
@@ -105,7 +124,7 @@ function Stats({
   const t = useTranslations("stats");
   const { fmt, dir } = useLocaleState();
   const rtl = dir === "rtl";
-  const rangeLabel = t(range.key);
+  const rangeLabel = t(barRange.key);
 
   return (
     <>
@@ -121,24 +140,21 @@ function Stats({
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="font-semibold">{t("rateTitle")}</h2>
           <Segmented
-            value={mode}
-            onChange={setMode}
-            options={[
-              { value: "week", label: t("week") },
-              { value: "month", label: t("month") },
-            ]}
+            value={period}
+            onChange={changePeriod}
+            options={RANGES.map((r) => ({ value: r.key, label: t(r.label) }))}
           />
         </div>
-        <RateChart data={rate} habits={habits} mode={mode} />
+        <RateChart data={rate} habits={habits} period={period} />
       </Card>
 
       <Card className="mt-4">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="font-semibold">{t("doneTitle")}</h2>
           <Segmented
-            value={range.key}
-            onChange={(k) => setRange(RANGES.find((r) => r.key === k)!)}
-            options={RANGES.map((r) => ({ value: r.key, label: t(r.key) }))}
+            value={barRange.key}
+            onChange={(key) => setBarRange(BAR_RANGES.find((r) => r.key === key)!)}
+            options={BAR_RANGES.map((r) => ({ value: r.key, label: t(r.key) }))}
           />
         </div>
         {/* SVG in LTR rendern; bei RTL stehen Namen rechts und Balken wachsen nach links */}
@@ -214,39 +230,6 @@ function Stats({
           </tbody>
         </table>
       </Card>
-    </>
-  );
-}
-
-/** Statistik ist Premium: Hinweis mit Vorschau-Kacheln und Link */
-function Locked() {
-  const t = useTranslations("stats");
-  return (
-    <>
-      <PageHeader title={t("title")} subtitle={t("subtitle")} />
-      <Card className="relative overflow-hidden">
-        <div aria-hidden className="pointer-events-none select-none opacity-40 blur-[3px]">
-          <div className="grid grid-cols-3 gap-2.5">
-            {["72 %", "🔥 9", "🏆 17"].map((v) => (
-              <div key={v} className="rounded-2xl border border-border p-3 text-xl font-bold">
-                {v}
-              </div>
-            ))}
-          </div>
-          <svg viewBox="0 0 300 110" className="mt-4 w-full">
-            <polyline points="0,80 50,60 100,70 150,35 200,45 250,20 300,30" fill="none" stroke="var(--accent)" strokeWidth="3" />
-            <polyline points="0,95 50,85 100,50 150,60 200,30 250,40 300,15" fill="none" stroke="#8b5cf6" strokeWidth="3" />
-          </svg>
-        </div>
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-surface/60 p-4 text-center">
-          <span className="text-3xl">🔒</span>
-          <h2 className="mt-1 font-semibold">{t("lockedTitle")}</h2>
-        </div>
-      </Card>
-      <p className="mt-4 text-[15px] text-muted">{t("lockedText")}</p>
-      <Link href="/premium" className="mt-5 flex h-12 w-full items-center justify-center rounded-2xl bg-accent-strong font-semibold text-white">
-        {t("lockedCta")}
-      </Link>
     </>
   );
 }

@@ -1,22 +1,20 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { PageHeader, useOnline } from "@/components/app-shell";
+import { PageHeader } from "@/components/app-shell";
 import { useAuth } from "@/components/auth-provider";
 import { useHabits } from "@/components/habit-store";
 import { InstallButton } from "@/components/install-button";
-import { usePremium } from "@/components/premium-provider";
 import { useInstall } from "@/components/pwa";
 import { useTheme, type ThemeChoice } from "@/components/theme";
-import { Alert, Button, Card, cn } from "@/components/ui";
+import { Button, Card, cn } from "@/components/ui";
 import { LOCALES, LOCALE_NAMES } from "@/i18n/config";
 import { useLocaleState } from "@/i18n/provider";
+import { PAYPAL_ME_URL } from "@/lib/config";
 import { isDemo } from "@/lib/demo";
 import { getSupabase } from "@/lib/supabase";
-import { FREE_HABIT_LIMIT } from "@/lib/types";
 
 const THEMES: { value: ThemeChoice; key: "themeSystem" | "themeLight" | "themeDark"; icon: string }[] = [
   { value: "system", key: "themeSystem", icon: "📱" },
@@ -52,7 +50,6 @@ export function ProfileView() {
       try {
         localStorage.removeItem(`habit-cache:${user.id}`);
         localStorage.removeItem(`habit-pending:${user.id}`);
-        localStorage.removeItem(`premium:${user.id}`);
       } catch {}
     }
     router.replace("/login");
@@ -74,7 +71,7 @@ export function ProfileView() {
         <p className="mt-1 text-xs text-muted">{t("signedInWith", { provider })}</p>
       </Card>
 
-      <PremiumCard />
+      <TipCard />
 
       <Card className="mt-4">
         <h2 className="mb-3 font-semibold">{t("appearance")}</h2>
@@ -144,54 +141,34 @@ export function ProfileView() {
   );
 }
 
-function PremiumCard() {
-  const t = useTranslations("profile");
-  const tp = useTranslations("premium");
+function TipCard() {
+  const t = useTranslations("support");
   const { fmt } = useLocaleState();
-  const { isPremium, since, restore, demoReset } = usePremium();
-  const online = useOnline();
-  const [state, setState] = useState<"idle" | "busy" | "ok" | "none" | "error">("idle");
-
   return (
     <Card className="mt-4">
-      <h2 className="mb-2 font-semibold">{t("premium")}</h2>
-      {isPremium ? (
-        <div className="flex items-center gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent/15 text-xl">⭐</span>
-          <div className="min-w-0 flex-1">
-            <p className="font-semibold text-accent-strong dark:text-accent">{t("premiumActive")}</p>
-            {since && <p className="text-xs text-muted">{t("premiumSince", { date: fmt.dateMedium(since) })}</p>}
-          </div>
-          {isDemo() && (
-            <button className="shrink-0 text-xs text-muted underline" onClick={demoReset}>
-              Demo: Free
-            </button>
-          )}
-        </div>
-      ) : (
-        <>
-          <p className="mb-3 text-sm text-muted">{t("premiumFree", { limit: fmt.num(FREE_HABIT_LIMIT) })}</p>
-          <Link href="/premium" className="flex h-12 w-full items-center justify-center rounded-2xl bg-accent-strong font-semibold text-white">
-            ⭐ {t("premiumBuy")}
-          </Link>
-          <Button
-            variant="ghost"
-            className="mt-2 h-10 w-full text-sm"
-            loading={state === "busy"}
-            disabled={!online}
-            onClick={async () => {
-              setState("busy");
-              const r = await restore();
-              setState(r === true ? "ok" : r === "error" ? "error" : "none");
-            }}
+      <h2 className="mb-1 font-semibold">{t("title")}</h2>
+      <p className="mb-4 text-sm text-muted">{t("description")}</p>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {[2, 5, 10].map((amount) => (
+          <a
+            key={amount}
+            href={`${PAYPAL_ME_URL}/${amount}EUR`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex h-11 items-center justify-center rounded-2xl border border-border bg-surface-2 px-3 text-sm font-medium hover:border-accent"
           >
-            {state === "busy" ? t("restoring") : t("restore")}
-          </Button>
-          {state === "none" && <Alert kind="info">{t("restoreNone")}</Alert>}
-          {state === "error" && <Alert>{tp("serverError")}</Alert>}
-        </>
-      )}
-      {state === "ok" && <Alert kind="success">{t("restoreOk")}</Alert>}
+            {t("amount", { amount: fmt.num(amount) })}
+          </a>
+        ))}
+        <a
+          href={PAYPAL_ME_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex h-11 items-center justify-center rounded-2xl border border-border bg-surface-2 px-3 text-sm font-medium hover:border-accent"
+        >
+          {t("customAmount")}
+        </a>
+      </div>
     </Card>
   );
 }

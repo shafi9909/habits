@@ -15,7 +15,7 @@ import { demoData, isDemo } from "@/lib/demo";
 import { AppError } from "@/lib/errors";
 import { normalizeHabit } from "@/lib/schedule";
 import { getSupabase } from "@/lib/supabase";
-import { FREE_HABIT_LIMIT, type DayValue, type Entries, type EntryRecord, type Habit, type HabitInput } from "@/lib/types";
+import { type DayValue, type Entries, type EntryRecord, type Habit, type HabitInput } from "@/lib/types";
 
 /** "habitId|YYYY-MM-DD" -> neuer Wert (0 = Eintrag löschen) */
 type Pending = Record<string, number>;
@@ -72,7 +72,6 @@ const isMissingColumn = (e: PostgrestError | null) => e?.code === "PGRST204" || 
 
 function toAppError(error: PostgrestError, fallback: AppError["code"]): AppError {
   if (isMissingColumn(error)) return new AppError("migration");
-  if (error.message?.includes("HABIT_LIMIT")) return new AppError("habitLimit", { limit: FREE_HABIT_LIMIT });
   return new AppError(fallback);
 }
 

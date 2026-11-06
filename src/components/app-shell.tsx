@@ -5,9 +5,9 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { useDocumentTitle } from "@/i18n/hooks";
+import { PAYPAL_ME_URL } from "@/lib/config";
 import { useAuth } from "./auth-provider";
 import { HabitStoreProvider, useHabits } from "./habit-store";
-import { PremiumProvider } from "./premium-provider";
 import { cn, Spinner } from "./ui";
 
 function subscribeOnline(cb: () => void) {
@@ -47,15 +47,25 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (loading || !user) return <Splash />;
 
   return (
-    <PremiumProvider userId={user.id}>
-      <HabitStoreProvider userId={user.id}>
-        <div className="mx-auto flex min-h-dvh max-w-xl flex-col">
-          <StatusBar />
-          <main className="flex-1 px-4 pb-28">{children}</main>
-          <BottomNav />
-        </div>
-      </HabitStoreProvider>
-    </PremiumProvider>
+    <HabitStoreProvider userId={user.id}>
+      <div className="mx-auto flex min-h-dvh max-w-xl flex-col">
+        <StatusBar />
+        <main className="flex-1 px-4 pb-8">{children}</main>
+        <SupportFooter />
+        <BottomNav />
+      </div>
+    </HabitStoreProvider>
+  );
+}
+
+function SupportFooter() {
+  const t = useTranslations("support");
+  return (
+    <footer className="px-4 pb-28 text-center text-xs text-muted">
+      <a href={PAYPAL_ME_URL} target="_blank" rel="noopener noreferrer" className="underline decoration-border underline-offset-4 hover:text-text">
+        {t("link")}
+      </a>
+    </footer>
   );
 }
 

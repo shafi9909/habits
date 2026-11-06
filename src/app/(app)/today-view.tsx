@@ -2,10 +2,13 @@
 
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { PageHeader, Splash } from "@/components/app-shell";
+import { useAuth } from "@/components/auth-provider";
 import { useHabits } from "@/components/habit-store";
 import { HabitRow } from "@/components/habit-row";
 import { InstallBanner } from "@/components/install-button";
+import { Card } from "@/components/ui";
 import { useToday } from "@/components/use-today";
 import { useDescribeDays } from "@/i18n/hooks";
 import { useFmt } from "@/i18n/provider";
@@ -14,10 +17,19 @@ import { currentStreak } from "@/lib/stats";
 
 export function TodayView() {
   const { habits, entries, loading, valueOf, toggle, setValue } = useHabits();
+  const { user } = useAuth();
   const today = useToday();
   const t = useTranslations("today");
   const fmt = useFmt();
   const describe = useDescribeDays();
+  const milestones = useMemo(() => {
+    const found = new Set<number>();
+    for (const habit of habits) {
+      const streak = currentStreak(habit, entries[habit.id] ?? new Map(), today);
+      for (const milestone of [30, 100, 365]) if (streak >= milestone) found.add(milestone);
+    }
+    return [...found].sort((a, b) => a - b);
+  }, [habits, entries, today]);
 
   if (loading) return <Splash />;
 
@@ -36,6 +48,7 @@ export function TodayView() {
         action={total > 0 ? <ProgressRing value={pct} label={`${fmt.num(done)}/${fmt.num(total)}`} aria={t("progressAria", { done: fmt.num(done), total: fmt.num(total) })} /> : null}
       />
       <InstallBanner />
+      {user && <StreakMilestoneNotice userId={user.id} milestones={milestones} />}
 
       {habits.length === 0 ? (
         <div className="mt-10 flex flex-col items-center text-center">
@@ -93,6 +106,85 @@ export function TodayView() {
         </>
       )}
     </>
+  );
+}
+
+function StreakMilestoneNotice({ userId, milestones }: { userId: string; milestones: number[] }) {
+  const t = useTranslations("milestone");
+  const fmt = useFmt();
+  const seenKey = `streak-milestones:${userId}`;
+  const disabledKey = `streak-milestones-disabled:${userId}`;
+  const [milestone, setMilestone] = useState<number | null>(() => {
+    try {
+      if (localStorage.getItem(disabledKey) === "1") return null;
+      const seen = new Set(JSON.parse(localStorage.getItem(seenKey) ?? "[]") as number[]);
+      return milestones.find((value) => !seen.has(value)) ?? null;
+    } catch {
+      return null;
+    }
+  });
+
+  const showNext = useCallback(
+    (exclude?: number) => {
+      try {
+        if (localStorage.getItem(disabledKey) === "1") {
+          setMilestone(null);
+          return;
+        }
+        const seen = new Set(JSON.parse(localStorage.getItem(seenKey) ?? "[]") as number[]);
+        const next = milestones.find((value) => value !== exclude && !seen.has(value));
+        if (next === undefined) {
+          setMilestone(null);
+          return;
+        }
+        seen.add(next);
+        localStorage.setItem(seenKey, JSON.stringify([...seen]));
+        setMilestone(next);
+      } catch {
+        setMilestone(null);
+      }
+    },
+    [disabledKey, milestones, seenKey],
+  );
+
+  useEffect(() => {
+    if (milestone === null) return;
+    try {
+      const seen = new Set(JSON.parse(localStorage.getItem(seenKey) ?? "[]") as number[]);
+      seen.add(milestone);
+      localStorage.setItem(seenKey, JSON.stringify([...seen]));
+    } catch {}
+  }, [milestone, seenKey]);
+
+  if (milestone === null) return null;
+
+  return (
+    <div role="status">
+      <Card className="relative mt-3 border-accent/30 bg-accent/5 p-3">
+      <button
+        type="button"
+        aria-label={t("close")}
+        onClick={() => showNext(milestone)}
+        className="absolute end-3 top-2 text-xl leading-none text-muted"
+      >
+        ×
+      </button>
+      <p className="pe-8 font-semibold">🎉 {t("title", { days: fmt.num(milestone) })}</p>
+      <p className="mt-1 text-sm text-muted">{t("message", { days: fmt.num(milestone) })}</p>
+      <button
+        type="button"
+        onClick={() => {
+          try {
+            localStorage.setItem(disabledKey, "1");
+          } catch {}
+          setMilestone(null);
+        }}
+        className="mt-2 text-xs font-medium text-muted underline underline-offset-2"
+      >
+        {t("never")}
+      </button>
+      </Card>
+    </div>
   );
 }
 

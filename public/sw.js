@@ -3,11 +3,11 @@
  * - Build-Dateien (/_next/static) und Icons: zuerst Cache (sie ändern sich nie)
  * - Supabase-Anfragen werden nicht angefasst; die Daten cached die App selbst im localStorage.
  */
-const VERSION = "v2";
+const VERSION = "v3";
 const PAGES = `habits-pages-${VERSION}`;
 const ASSETS = `habits-assets-${VERSION}`;
 
-const APP_ROUTES = ["/", "/kalender", "/statistik", "/habits", "/profil", "/premium", "/login"];
+const APP_ROUTES = ["/", "/kalender", "/statistik", "/habits", "/profil", "/login"];
 
 // Seiten vorab laden und alle darin referenzierten JS/CSS-Dateien gleich mit cachen,
 // damit die App auch offline startet, wenn eine Seite noch nie besucht wurde.

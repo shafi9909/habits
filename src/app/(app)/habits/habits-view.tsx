@@ -1,22 +1,18 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PageHeader, Splash, useOnline } from "@/components/app-shell";
 import { useHabits } from "@/components/habit-store";
 import { HabitIcon } from "@/components/habit-row";
-import { usePremium } from "@/components/premium-provider";
 import { Alert, Button, Field, Sheet, cn } from "@/components/ui";
 import { useDescribeDays } from "@/i18n/hooks";
 import { useFmt } from "@/i18n/provider";
 import { AppError } from "@/lib/errors";
 import { ALL_DAYS } from "@/lib/schedule";
 import {
-  FREE_HABIT_LIMIT,
   HABIT_COLORS,
   HABIT_ICONS,
-  PREMIUM_PRICE_EUR,
   type Habit,
   type HabitInput,
 } from "@/lib/types";
@@ -34,16 +30,11 @@ function useErrorText() {
 
 export function HabitsView() {
   const { habits, loading, entries } = useHabits();
-  const { isPremium } = usePremium();
   const t = useTranslations("habits");
   const fmt = useFmt();
   const describe = useDescribeDays();
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<Habit | null>(null);
-  const [limitInfo, setLimitInfo] = useState(false);
-
-  const atLimit = !isPremium && habits.length >= FREE_HABIT_LIMIT;
-  const openNew = () => (atLimit ? setLimitInfo(true) : setEditing({ mode: "new" }));
 
   // Link "/habits?neu=1" öffnet direkt das Formular.
   useEffect(() => {
@@ -68,7 +59,7 @@ export function HabitsView() {
         title={t("title")}
         subtitle={t("count", { count: habits.length })}
         action={
-          <Button className="h-11 shrink-0" onClick={openNew}>
+          <Button className="h-11 shrink-0" onClick={() => setEditing({ mode: "new" })}>
             {t("new")}
           </Button>
         }
@@ -117,15 +108,6 @@ export function HabitsView() {
         </ul>
       )}
 
-      {!isPremium && habits.length > 0 && (
-        <p className="mt-4 text-center text-xs text-muted tabular-nums">
-          {fmt.num(Math.min(habits.length, FREE_HABIT_LIMIT))}/{fmt.num(FREE_HABIT_LIMIT)} ·{" "}
-          <Link href="/premium" className="font-medium text-accent-strong dark:text-accent">
-            {t("limitCta")}
-          </Link>
-        </p>
-      )}
-
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing?.mode === "edit" ? t("editTitle") : t("newTitle")}>
         {editing && (
           <HabitForm
@@ -140,12 +122,6 @@ export function HabitsView() {
         {deleting && <DeleteConfirm habit={deleting} onDone={() => setDeleting(null)} />}
       </Sheet>
 
-      <Sheet open={limitInfo} onClose={() => setLimitInfo(false)} title={t("limitTitle")}>
-        <p className="text-[15px]">{t("limitText", { limit: fmt.num(FREE_HABIT_LIMIT), price: fmt.price(PREMIUM_PRICE_EUR) })}</p>
-        <Link href="/premium" className="mt-5 flex h-12 w-full items-center justify-center rounded-2xl bg-accent-strong font-semibold text-white">
-          {t("limitCta")}
-        </Link>
-      </Sheet>
     </>
   );
 }

@@ -40,13 +40,10 @@ export function bestStreak(habit: Sched, days: Days): number {
 }
 
 /**
- * Ab wann ein Habit zählt: Anlegedatum – oder früher, wenn Tage davor nachgetragen wurden.
- * Sonst würden nachgetragene Einträge in der Erfolgsquote einfach ignoriert.
+ * Ab dem Anlegedatum zählen geplante Tage für die Erfolgsquote.
  */
-function trackedSince(habit: Pick<Habit, "created_at">, days: Days): string {
-  let start = keyFromTimestamp(habit.created_at);
-  for (const d of days.keys()) if (d < start) start = d;
-  return start;
+function trackedSince(habit: Pick<Habit, "created_at">): string {
+  return keyFromTimestamp(habit.created_at);
 }
 
 /**
@@ -63,7 +60,7 @@ export function countBetween(
   let done = 0;
   for (const h of habits) {
     const days = entries[h.id] ?? EMPTY;
-    const start = trackedSince(h, days);
+    const start = trackedSince(h);
     for (let d = from > start ? from : start; d <= to; d = addDays(d, 1)) {
       if (!isScheduled(h, d)) continue;
       possible++;
@@ -88,54 +85,87 @@ export type RatePoint = {
 
 const pct = (done: number, possible: number) => (possible ? Math.round((done / possible) * 100) : null);
 
+export type TrendRange = "week" | "month" | "quarter" | "halfYear" | "year";
+
+type Bucket = { start: string; from: string; to: string };
+
+function monthOffset(key: string, offset: number): string {
+  const date = fromKey(key);
+  date.setDate(1);
+  date.setMonth(date.getMonth() + offset);
+  return toKey(date);
+}
+
+function trendBuckets(today: string, range: TrendRange): Bucket[] {
+  const granularity = range === "week" || range === "month" ? "day" : range === "year" ? "month" : "week";
+  const from =
+    range === "week"
+      ? addDays(today, -6)
+      : range === "month"
+        ? addDays(today, -29)
+        : range === "quarter"
+          ? addDays(today, -89)
+          : range === "halfYear"
+            ? addDays(today, -179)
+            : monthOffset(today, -11);
+
+  const buckets: Bucket[] = [];
+  if (granularity === "day") {
+    for (let day = from; day <= today; day = addDays(day, 1)) buckets.push({ start: day, from: day, to: day });
+    return buckets;
+  }
+  if (granularity === "week") {
+    for (let start = startOfWeek(from); start <= today; start = addDays(start, 7)) {
+      buckets.push({ start, from: start < from ? from : start, to: addDays(start, 6) > today ? today : addDays(start, 6) });
+    }
+    return buckets;
+  }
+
+  for (let start = startOfMonth(from); start <= today; start = monthOffset(start, 1)) {
+    const nextMonth = monthOffset(start, 1);
+    const end = addDays(nextMonth, -1);
+    buckets.push({ start, from: start < from ? from : start, to: end > today ? today : end });
+  }
+  return buckets;
+}
+
 /**
- * Erfolgsquote pro Woche oder Monat – gesamt und pro Habit: erledigte ÷ geplante Tage.
- * Es zählen nur fällige Wochentage, ab dem Anlegen des Habits (bzw. dem ersten nachgetragenen Tag)
- * und höchstens bis heute.
+ * Daily, weekly, or monthly completion-rate points for the selected chart range.
+ * A habit's line starts only in the bucket containing its first entry; planned
+ * days in that bucket still count from the habit's creation date.
  */
-export function successRate(
+export function trendRate(
   habits: Habit[],
   entries: Record<string, Days>,
   today: string,
-  mode: "week" | "month",
-  periods: number,
+  range: TrendRange,
 ): RatePoint[] {
-  const points: RatePoint[] = [];
-  let start = mode === "week" ? startOfWeek(today) : startOfMonth(today);
-  const starts: string[] = [];
-  for (let i = 0; i < periods; i++) {
-    starts.unshift(start);
-    if (mode === "week") start = addDays(start, -7);
-    else {
-      const d = fromKey(start);
-      d.setMonth(d.getMonth() - 1);
-      start = toKey(d);
-    }
+  const firstEntries = new Map<string, string>();
+  for (const habit of habits) {
+    const dates = [...(entries[habit.id]?.keys() ?? [])].filter((date) => date <= today).sort();
+    if (dates.length) firstEntries.set(habit.id, dates[0]);
   }
+  const earliestEntry = [...firstEntries.values()].sort()[0];
+  if (!earliestEntry) return [];
 
-  for (const s of starts) {
-    let end: string;
-    if (mode === "week") end = addDays(s, 6);
-    else {
-      const d = fromKey(s);
-      d.setMonth(d.getMonth() + 1);
-      end = addDays(toKey(d), -1);
-    }
-    if (end > today) end = today;
-
+  const points: RatePoint[] = [];
+  for (const { start, from, to } of trendBuckets(today, range)) {
+    if (to < earliestEntry) continue;
     let done = 0;
     let possible = 0;
     const perHabit: Record<string, HabitRate> = {};
     for (const h of habits) {
-      const r = countBetween([h], entries, s, end);
+      if (!firstEntries.has(h.id) || firstEntries.get(h.id)! > to) {
+        perHabit[h.id] = { quote: null, erledigt: 0, geplant: 0 };
+        continue;
+      }
+      const r = countBetween([h], entries, from, to);
       perHabit[h.id] = { quote: pct(r.done, r.possible), erledigt: r.done, geplant: r.possible };
       done += r.done;
       possible += r.possible;
     }
-    points.push({ start: s, quote: pct(done, possible), erledigt: done, moeglich: possible, habits: perHabit });
+    points.push({ start, quote: pct(done, possible), erledigt: done, moeglich: possible, habits: perHabit });
   }
-  // Zeiträume vor dem ersten Habit weglassen (z. B. leere Monate), mindestens 2 Punkte behalten
-  while (points.length > 2 && points[0].moeglich === 0) points.shift();
   return points;
 }
 

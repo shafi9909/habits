@@ -31,8 +31,7 @@
     "saveHabit": "Impossible d’enregistrer l’habitude.",
     "saveChanges": "Impossible d’enregistrer les modifications.",
     "deleteHabit": "Impossible de supprimer l’habitude.",
-    "migration": "La base de données n’est pas à jour. Exécute à nouveau supabase/schema.sql dans l’éditeur SQL de Supabase.",
-    "habitLimit": "La version gratuite permet jusqu’à {limit} habitudes. Avec Premium, c’est illimité."
+    "migration": "La base de données n’est pas à jour. Exécute à nouveau supabase/schema.sql dans l’éditeur SQL de Supabase."
   },
   "today": {
     "title": "Aujourd’hui",
@@ -85,10 +84,7 @@
     "newTitle": "Nouvelle habitude",
     "editTitle": "Modifier l’habitude",
     "deleteTitle": "Supprimer l’habitude ?",
-    "deleteText": "<b>{name}</b> et tous les jours cochés seront définitivement supprimés. Cette action est irréversible.",
-    "limitTitle": "Plus d’habitudes avec Premium",
-    "limitText": "La version gratuite permet de créer jusqu’à {limit} habitudes. Avec Premium, c’est illimité – un seul paiement de {price}.",
-    "limitCta": "Découvrir Premium"
+    "deleteText": "<b>{name}</b> et tous les jours cochés seront définitivement supprimés. Cette action est irréversible."
   },
   "form": {
     "preview": "Aperçu",
@@ -125,15 +121,11 @@
     "currentStreak": "Série en cours",
     "bestStreak": "Meilleure série",
     "rateTitle": "Taux de réussite",
-    "week": "Semaine",
-    "month": "Mois",
-    "chartAriaWeek": "Taux de réussite par semaine en pourcentage, par habitude et au total",
-    "chartAriaMonth": "Taux de réussite par mois en pourcentage, par habitude et au total",
     "total": "Total",
     "legendAria": "Afficher ou masquer les courbes",
     "nothingVisible": "Touche une habitude ci-dessous pour l’afficher.",
-    "rateFootnote": "Jours faits ÷ jours prévus. Seuls les jours choisis comptent, à partir de la création de l’habitude. « À moitié fait » compte pour ½.",
-    "weekOf": "Semaine du {date}",
+    "rateFootnote": "Jours faits ÷ jours prévus. Seuls les jours choisis à partir de la création comptent. Les courbes commencent à la première validation ; « à moitié fait » compte pour ½.",
+    "weekOf": "Semaine {week}",
     "notPlanned": "non prévu",
     "doneTitle": "Jours faits",
     "range30": "30 jours",
@@ -144,9 +136,14 @@
     "colHabit": "Habitude",
     "colCurrent": "En cours",
     "colBest": "Record",
-    "lockedTitle": "Statistiques avec Premium",
-    "lockedText": "Vois comment évoluent tes habitudes : taux de réussite par habitude, jours faits et tes plus longues séries.",
-    "lockedCta": "Débloquer Premium"
+    "periodWeek": "Semaine",
+    "periodMonth": "Mois",
+    "periodQuarter": "3 mois",
+    "periodHalfYear": "6 mois",
+    "periodYear": "1 an",
+    "chartAria": "Taux de réalisation en pourcentage, par habitude et au total",
+    "chartNoData": "Ton historique apparaîtra ici après ta première validation.",
+    "weekNumber": "S{week}"
   },
   "profile": {
     "title": "Profil",
@@ -166,16 +163,7 @@
     "syncNow": "Synchroniser",
     "syncing": "Synchronisation …",
     "logout": "Se déconnecter",
-    "demoReset": "Réinitialiser la démo",
-    "premium": "Premium",
-    "premiumActive": "Premium actif",
-    "premiumSince": "Depuis le {date}",
-    "premiumFree": "Tu utilises la version gratuite (jusqu’à {limit} habitudes, sans statistiques).",
-    "premiumBuy": "Débloquer Premium",
-    "restore": "Restaurer l’achat",
-    "restoring": "Vérification …",
-    "restoreNone": "Aucun achat trouvé pour ce compte.",
-    "restoreOk": "Ton achat a été restauré 🎉"
+    "demoReset": "Réinitialiser la démo"
   },
   "install": {
     "button": "Installer l’app",
@@ -236,39 +224,17 @@
     "errNetwork": "Impossible de joindre le serveur. Es-tu connecté à Internet ?",
     "errMismatch": "Les mots de passe ne correspondent pas."
   },
-  "premium": {
-    "title": "Débloquer Premium",
-    "subtitle": "Un seul paiement, pour toujours.",
-    "priceOnce": "paiement unique · sans abonnement",
-    "benefitHabits": "Habitudes illimitées (gratuit : {limit})",
-    "benefitStats": "Statistiques : taux de réussite, jours faits et séries",
-    "benefitSupport": "Tu soutiens le développement de l’app",
-    "buy": "Acheter pour {price}",
-    "redirecting": "Redirection vers le paiement …",
-    "securePayment": "Paiement sécurisé avec PayPal. Premium sera activé automatiquement pour ton compte après le paiement.",
-    "paypalButton": "Payer avec PayPal ({price})",
-    "paypalHint": "Paiement unique avec PayPal ; Premium est activé automatiquement.",
-    "activeTitle": "Premium est actif 🎉",
-    "activeText": "Merci pour ton soutien ! Toutes les fonctionnalités sont débloquées.",
-    "toApp": "Retour à l’app",
-    "success": "Merci ! Ton paiement a réussi – activation de Premium …",
-    "successSlow": "Le paiement est encore en cours de confirmation. Cela peut prendre un instant.",
-    "cancelled": "Paiement annulé – rien n’a été débité.",
-    "promoLabel": "Saisir un code promo",
-    "promoPlaceholder": "ex. ETE50",
-    "promoApply": "Valider",
-    "promoPremium": "Premium débloqué 🎉",
-    "promoDiscount": "{percent} de réduction – tu ne paies que {price}.",
-    "promoInvalid": "Code invalide.",
-    "promoExpired": "Ce code a expiré.",
-    "promoUsedUp": "Ce code a atteint sa limite d’utilisation.",
-    "promoAlreadyRedeemed": "Tu as déjà utilisé ce code.",
-    "promoRateLimited": "Trop d’essais infructueux. Réessaie dans une heure.",
-    "promoRemove": "Retirer le code",
-    "alreadyPremium": "Tu as déjà Premium.",
-    "notConfigured": "Les paiements ne sont pas encore configurés sur ce serveur.",
-    "serverError": "Ça n’a pas fonctionné. Réessaie plus tard.",
-    "offline": "Une connexion Internet est nécessaire pour l’achat.",
-    "demo": "Mode démo : le paiement et les codes promo sont simulés (codes : TEST100, TEST50)."
+  "support": {
+    "link": "Tu apprécies Habits ? Soutiens-moi avec un pourboire ☕",
+    "title": "Soutenir Habits",
+    "description": "Si Habits te plaît, tu peux me soutenir avec un pourboire facultatif. L’application reste gratuite pour tout le monde.",
+    "amount": "{amount} €",
+    "customAmount": "Montant libre"
+  },
+  "milestone": {
+    "title": "{days} jours d’affilée !",
+    "message": "L’une de tes habitudes a atteint cette série. Bravo pour ta persévérance !",
+    "close": "Fermer le message",
+    "never": "Ne plus afficher"
   }
 }

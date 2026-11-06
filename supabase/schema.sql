@@ -2,6 +2,8 @@
 -- Im Supabase-Dashboard unter "SQL Editor" komplett einfügen und ausführen.
 -- Die Datei kann jederzeit erneut ausgeführt werden (z. B. nach einem App-Update):
 -- vorhandene Tabellen und Daten bleiben erhalten, nur Neues wird ergänzt.
+-- promo_codes, promo_redemptions, promo_attempts, paypal_orders und
+-- premium_email_notifications sind Altbestand und werden von der App nicht mehr genutzt.
 
 -- ===========================================================================
 -- 1. Habits
@@ -50,7 +52,7 @@ alter table public.habit_entries add constraint habit_entries_value_valid check 
 create index if not exists habit_entries_user_date_idx on public.habit_entries (user_id, date);
 
 -- ===========================================================================
--- 3. Profile (Premium-Status). Nur der Server (Service Role) darf schreiben.
+-- 3. Profile (historischer Altbestand; App verwendet den Premium-Status nicht mehr)
 -- ===========================================================================
 create table if not exists public.profiles (
   id             uuid primary key references auth.users (id) on delete cascade,
@@ -77,25 +79,12 @@ create trigger on_auth_user_created
 insert into public.profiles (id) select id from auth.users on conflict (id) do nothing;
 
 -- ===========================================================================
--- 4. Kostenlos-Limit: ohne Premium höchstens 3 Habits (wird in der Datenbank erzwungen)
--- ===========================================================================
-create or replace function public.enforce_habit_limit()
-returns trigger language plpgsql security definer set search_path = public as $$
-begin
-  if not coalesce((select is_premium from public.profiles where id = new.user_id), false)
-     and (select count(*) from public.habits where user_id = new.user_id) >= 3 then
-    raise exception 'HABIT_LIMIT' using errcode = 'P0001', hint = 'Premium erforderlich';
-  end if;
-  return new;
-end $$;
-
+-- Alte Installationen von Habits hatten ein serverseitiges 3-Habits-Limit.
 drop trigger if exists habits_limit on public.habits;
-create trigger habits_limit
-  before insert on public.habits
-  for each row execute function public.enforce_habit_limit();
+drop function if exists public.enforce_habit_limit();
 
 -- ===========================================================================
--- 5. Rabattcodes
+-- 4. Rabattcode-Altbestand (wird von der App nicht mehr genutzt)
 -- ===========================================================================
 create table if not exists public.promo_codes (
   id                uuid primary key default gen_random_uuid(),
@@ -129,7 +118,7 @@ create table if not exists public.promo_attempts (
 create index if not exists promo_attempts_user_time_idx on public.promo_attempts (user_id, attempted_at);
 
 -- ===========================================================================
--- 6. PayPal-Bestellungen und einmalige Kaufbestätigungen
+-- 5. PayPal-Bestellungs-Altbestand (wird von der App nicht mehr genutzt)
 -- ===========================================================================
 create table if not exists public.paypal_orders (
   paypal_order_id text primary key,
@@ -150,88 +139,15 @@ create table if not exists public.premium_email_notifications (
 );
 
 -- ===========================================================================
--- 7. Server-Funktionen (nur mit Service-Role-Key aufrufbar, nie aus dem Browser)
+-- 6. Alte Freischalt- und Rabattfunktionen entfernen
 -- ===========================================================================
 
--- Premium freischalten (Webhook nach Zahlung oder 100-%-Code). Mehrfacher Aufruf ist unschädlich.
-create or replace function public.grant_premium(p_user uuid, p_source text, p_code_id uuid default null)
-returns void language plpgsql security definer set search_path = public as $$
-declare v_new int;
-begin
-  insert into public.profiles (id, is_premium, premium_since, premium_source)
-  values (p_user, true, now(), p_source)
-  on conflict (id) do update
-    set is_premium = true,
-        premium_since = coalesce(public.profiles.premium_since, now()),
-        premium_source = coalesce(public.profiles.premium_source, excluded.premium_source);
-
-  if p_code_id is not null then
-    insert into public.promo_redemptions (user_id, code_id) values (p_user, p_code_id)
-    on conflict (user_id, code_id) do nothing;
-    get diagnostics v_new = row_count;
-    if v_new > 0 then
-      update public.promo_codes set anzahl_eingeloest = anzahl_eingeloest + 1 where id = p_code_id;
-    end if;
-  end if;
-end $$;
-
--- Rabattcode prüfen. Rückgabe {status, percent?, code_id?}
---   status: premium | discount | invalid | expired | used_up | already_redeemed | already_premium | rate_limited
--- Bei 100 % wird Premium sofort freigeschaltet.
-create or replace function public.check_promo(p_user uuid, p_code text)
-returns jsonb language plpgsql security definer set search_path = public as $$
-declare
-  v_fails  int;
-  v_code   public.promo_codes%rowtype;
-  v_status text;
-  v_input  text := left(trim(coalesce(p_code, '')), 64);
-begin
-  if coalesce((select is_premium from public.profiles where id = p_user), false) then
-    return jsonb_build_object('status', 'already_premium');
-  end if;
-
-  select count(*) into v_fails from public.promo_attempts
-  where user_id = p_user and not success and attempted_at > now() - interval '1 hour';
-  if v_fails >= 5 then
-    return jsonb_build_object('status', 'rate_limited');
-  end if;
-
-  select * into v_code from public.promo_codes where lower(code) = lower(v_input) for update;
-
-  if not found or not v_code.aktiv then
-    v_status := 'invalid';
-  elsif v_code.gueltig_bis is not null and v_code.gueltig_bis < now() then
-    v_status := 'expired';
-  elsif v_code.max_einloesungen is not null and v_code.anzahl_eingeloest >= v_code.max_einloesungen then
-    v_status := 'used_up';
-  end if;
-
-  if v_status is not null then
-    insert into public.promo_attempts (user_id, code_tried, success) values (p_user, v_input, false);
-    return jsonb_build_object('status', v_status);
-  end if;
-
-  if exists (select 1 from public.promo_redemptions where user_id = p_user and code_id = v_code.id) then
-    return jsonb_build_object('status', 'already_redeemed');
-  end if;
-
-  insert into public.promo_attempts (user_id, code_tried, success) values (p_user, v_input, true);
-
-  if v_code.rabatt_prozent >= 100 then
-    perform public.grant_premium(p_user, 'promo:' || v_code.code, v_code.id);
-    return jsonb_build_object('status', 'premium', 'percent', 100);
-  end if;
-
-  return jsonb_build_object('status', 'discount', 'percent', v_code.rabatt_prozent, 'code_id', v_code.id);
-end $$;
-
-revoke all on function public.grant_premium(uuid, text, uuid) from public, anon, authenticated;
-revoke all on function public.check_promo(uuid, text) from public, anon, authenticated;
-grant execute on function public.grant_premium(uuid, text, uuid) to service_role;
-grant execute on function public.check_promo(uuid, text) to service_role;
+-- Die alten Funktionen zum Freischalten und Prüfen von Rabattcodes entfernen.
+drop function if exists public.check_promo(uuid, text);
+drop function if exists public.grant_premium(uuid, text, uuid);
 
 -- ===========================================================================
--- 8. Row Level Security: jeder Nutzer sieht und ändert nur seine eigenen Zeilen
+-- 7. Row Level Security: jeder Nutzer sieht und ändert nur seine eigenen Zeilen
 -- ===========================================================================
 alter table public.habits enable row level security;
 alter table public.habit_entries enable row level security;
@@ -284,18 +200,7 @@ create policy "entries_update_own" on public.habit_entries
 create policy "entries_delete_own" on public.habit_entries
   for delete to authenticated using ((select auth.uid()) = user_id);
 
--- Profil: nur lesen (Premium setzt ausschließlich der Server)
+-- Historisches Profil: Nutzer können nur ihr eigenes Profil lesen.
 drop policy if exists "profiles_select_own" on public.profiles;
 create policy "profiles_select_own" on public.profiles
   for select to authenticated using ((select auth.uid()) = id);
-
--- ===========================================================================
--- 9. Test-Rabattcodes (gültig 1 Jahr, je 100 Einlösungen)
--- ===========================================================================
-insert into public.promo_codes (code, rabatt_prozent, max_einloesungen, gueltig_bis)
-select 'TEST100', 100, 100, now() + interval '1 year'
-where not exists (select 1 from public.promo_codes where lower(code) = 'test100');
-
-insert into public.promo_codes (code, rabatt_prozent, max_einloesungen, gueltig_bis)
-select 'TEST50', 50, 100, now() + interval '1 year'
-where not exists (select 1 from public.promo_codes where lower(code) = 'test50');

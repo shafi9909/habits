@@ -31,9 +31,6 @@ export type Entries = Record<string, Map<string, number>>;
 /** Gespeichertes Format im localStorage: { habitId: { "YYYY-MM-DD": 50|100 } } */
 export type EntryRecord = Record<string, Record<string, number>>;
 
-export const FREE_HABIT_LIMIT = 3;
-export const PREMIUM_PRICE_EUR = 2;
-
 export const HABIT_COLORS = [
   "#10b981", // Smaragd
   "#3b82f6", // Blau
