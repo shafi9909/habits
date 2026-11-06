@@ -136,8 +136,8 @@ function Stats({
         <StatTile value={`🏆 ${fmt.num(topBest)}`} label={t("bestStreak")} />
       </div>
 
-      <Card className="mt-4">
-        <div className="mb-3 flex items-center justify-between gap-2">
+      <Card className="mt-4 min-w-0">
+        <div className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold">{t("rateTitle")}</h2>
           <Segmented
             value={period}
@@ -148,8 +148,8 @@ function Stats({
         <RateChart data={rate} habits={habits} period={period} />
       </Card>
 
-      <Card className="mt-4">
-        <div className="mb-3 flex items-center justify-between gap-2">
+      <Card className="mt-4 min-w-0">
+        <div className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold">{t("doneTitle")}</h2>
           <Segmented
             value={barRange.key}
@@ -191,7 +191,7 @@ function Stats({
                     const end = rtl ? Math.min(x, x + w) - 6 : Math.max(x, x + w) + 6;
                     return (
                       <text x={end} y={y + h / 2} dy="0.35em" textAnchor={rtl ? "end" : "start"} fill="var(--muted)" fontSize={12}>
-                        {fmt.num(Number(p.value))}
+                        {fmt.numHalf(Number(p.value))}
                       </text>
                     );
                   }}
@@ -253,13 +253,13 @@ function Segmented<T extends string>({
   options: { value: T; label: string }[];
 }) {
   return (
-    <div className="flex shrink-0 rounded-xl bg-surface-2 p-0.5 text-xs font-medium">
+    <div className="flex max-w-full flex-wrap rounded-xl bg-surface-2 p-0.5 text-xs font-medium">
       {options.map((o) => (
         <button
           key={o.value}
           onClick={() => onChange(o.value)}
           aria-pressed={value === o.value}
-          className={cn("rounded-[10px] px-2.5 py-1.5 transition", value === o.value ? "bg-surface text-text shadow-sm" : "text-muted")}
+          className={cn("whitespace-nowrap rounded-[10px] px-2 py-1.5 transition", value === o.value ? "bg-surface text-text shadow-sm" : "text-muted")}
         >
           {o.label}
         </button>
@@ -280,7 +280,7 @@ function BarTooltip({ active, payload, range }: TipProps<{ name: string; tage: n
       <p dir="auto" className="font-semibold">
         {p.name}
       </p>
-      <p className="mt-0.5 text-muted">{t("barTooltip", { count: fmt.num(p.tage), range })}</p>
+      <p className="mt-0.5 text-muted">{t("barTooltip", { count: fmt.numHalf(p.tage), range })}</p>
     </div>
   );
 }

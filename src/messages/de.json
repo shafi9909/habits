@@ -18,6 +18,10 @@
     "habits": "Habits",
     "profile": "Profil"
   },
+  "legal": {
+    "imprint": "Impressum",
+    "privacy": "Datenschutzerklärung"
+  },
   "status": {
     "offline": "Offline – deine Änderungen werden gespeichert und später synchronisiert.",
     "offlinePending": "Offline – {count, plural, one {# Änderung wartet} other {# Änderungen warten}} auf die Synchronisierung.",
@@ -176,7 +180,14 @@
     "syncNow": "Jetzt synchronisieren",
     "syncing": "Synchronisiere …",
     "logout": "Abmelden",
-    "demoReset": "Demo zurücksetzen"
+    "demoReset": "Demo zurücksetzen",
+    "deleteAccount": "Konto löschen",
+    "deleteAccountTitle": "Konto endgültig löschen?",
+    "deleteAccountDescription": "Dein Konto sowie alle Habits und Einträge werden dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.",
+    "deleteAccountType": "Gib zur Bestätigung LÖSCHEN ein.",
+    "deleteAccountConfirm": "Konto endgültig löschen",
+    "deleteAccountError": "Das Konto konnte nicht gelöscht werden. Bitte versuche es erneut.",
+    "deleteAccountConfirmationError": "Bitte gib genau LÖSCHEN ein."
   },
   "install": {
     "button": "App installieren",
@@ -206,6 +217,7 @@
     "registerTitle": "Konto erstellen",
     "registerSubtitle": "Starte heute mit deinen Gewohnheiten.",
     "registerButton": "Registrieren",
+    "privacyNotice": "Mit der Registrierung akzeptierst du die <privacyLink>Datenschutzerklärung</privacyLink>.",
     "haveAccount": "Schon ein Konto?",
     "loginLink": "Anmelden",
     "sentTitle": "Fast geschafft!",

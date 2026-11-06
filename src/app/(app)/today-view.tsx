@@ -45,7 +45,7 @@ export function TodayView() {
       <PageHeader
         subtitle={fmt.dateLong(today)}
         title={t("title")}
-        action={total > 0 ? <ProgressRing value={pct} label={`${fmt.num(done)}/${fmt.num(total)}`} aria={t("progressAria", { done: fmt.num(done), total: fmt.num(total) })} /> : null}
+        action={total > 0 ? <ProgressRing value={pct} label={`${fmt.numHalf(done)}/${fmt.num(total)}`} aria={t("progressAria", { done: fmt.numHalf(done), total: fmt.num(total) })} /> : null}
       />
       <InstallBanner />
       {user && <StreakMilestoneNotice userId={user.id} milestones={milestones} />}

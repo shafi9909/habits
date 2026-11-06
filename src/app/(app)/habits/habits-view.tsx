@@ -77,7 +77,7 @@ export function HabitsView() {
                   {h.name}
                 </p>
                 <p className="truncate text-sm text-muted">
-                  {describe(h.days)} · {t("doneCount", { count: fmt.num(doneTotal(h.id)) })}
+                  {describe(h.days)} · {t("doneCount", { count: fmt.numHalf(doneTotal(h.id)) })}
                 </p>
                 {Object.values(h.day_notes).some((n) => n?.trim()) && (
                   <p dir="auto" className="truncate text-start text-xs text-muted">

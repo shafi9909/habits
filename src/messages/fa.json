@@ -18,6 +18,10 @@
     "habits": "عادت‌ها",
     "profile": "پروفایل"
   },
+  "legal": {
+    "imprint": "اطلاعات حقوقی",
+    "privacy": "سیاست حریم خصوصی"
+  },
   "status": {
     "offline": "آفلاین هستید – تغییرات ذخیره می‌شوند و بعداً همگام‌سازی خواهند شد.",
     "offlinePending": "آفلاین هستید – {count, plural, other {# تغییر}} منتظر همگام‌سازی است.",
@@ -163,7 +167,14 @@
     "syncNow": "همگام‌سازی",
     "syncing": "در حال همگام‌سازی …",
     "logout": "خروج از حساب",
-    "demoReset": "بازنشانی دمو"
+    "demoReset": "بازنشانی دمو",
+    "deleteAccount": "حذف حساب",
+    "deleteAccountTitle": "حساب برای همیشه حذف شود؟",
+    "deleteAccountDescription": "حساب، عادت‌ها و ثبت‌های شما برای همیشه حذف می‌شوند. این کار قابل بازگشت نیست.",
+    "deleteAccountType": "برای تأیید، «LÖSCHEN» را وارد کنید.",
+    "deleteAccountConfirm": "حذف دائمی حساب",
+    "deleteAccountError": "حذف حساب انجام نشد. لطفاً دوباره تلاش کنید.",
+    "deleteAccountConfirmationError": "لطفاً دقیقاً «LÖSCHEN» را وارد کنید."
   },
   "install": {
     "button": "نصب برنامه",
@@ -193,6 +204,7 @@
     "registerTitle": "ساختن حساب",
     "registerSubtitle": "از همین امروز عادت‌های خوب بسازید.",
     "registerButton": "ثبت‌نام",
+    "privacyNotice": "با ثبت‌نام، <privacyLink>سیاست حریم خصوصی</privacyLink> را می‌پذیرید.",
     "haveAccount": "حساب دارید؟",
     "loginLink": "وارد شوید",
     "sentTitle": "تقریباً تمام شد!",

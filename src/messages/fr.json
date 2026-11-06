@@ -18,6 +18,10 @@
     "habits": "Habitudes",
     "profile": "Profil"
   },
+  "legal": {
+    "imprint": "Mentions légales",
+    "privacy": "Politique de confidentialité"
+  },
   "status": {
     "offline": "Hors ligne – tes modifications sont enregistrées et seront synchronisées plus tard.",
     "offlinePending": "Hors ligne – {count, plural, one {# modification attend} other {# modifications attendent}} la synchronisation.",
@@ -163,7 +167,14 @@
     "syncNow": "Synchroniser",
     "syncing": "Synchronisation …",
     "logout": "Se déconnecter",
-    "demoReset": "Réinitialiser la démo"
+    "demoReset": "Réinitialiser la démo",
+    "deleteAccount": "Supprimer le compte",
+    "deleteAccountTitle": "Supprimer définitivement le compte ?",
+    "deleteAccountDescription": "Ton compte, tes habitudes et tes entrées seront définitivement supprimés. Cette action est irréversible.",
+    "deleteAccountType": "Saisis LÖSCHEN pour confirmer.",
+    "deleteAccountConfirm": "Supprimer définitivement le compte",
+    "deleteAccountError": "Impossible de supprimer le compte. Réessaie, s’il te plaît.",
+    "deleteAccountConfirmationError": "Saisis exactement LÖSCHEN."
   },
   "install": {
     "button": "Installer l’app",
@@ -193,6 +204,7 @@
     "registerTitle": "Créer un compte",
     "registerSubtitle": "Commence dès aujourd’hui à prendre de bonnes habitudes.",
     "registerButton": "S’inscrire",
+    "privacyNotice": "En t’inscrivant, tu acceptes la <privacyLink>politique de confidentialité</privacyLink>.",
     "haveAccount": "Déjà un compte ?",
     "loginLink": "Se connecter",
     "sentTitle": "Presque fini !",

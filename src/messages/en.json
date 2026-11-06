@@ -18,6 +18,10 @@
     "habits": "Habits",
     "profile": "Profile"
   },
+  "legal": {
+    "imprint": "Legal notice",
+    "privacy": "Privacy policy"
+  },
   "status": {
     "offline": "You're offline – your changes are saved and will sync later.",
     "offlinePending": "You're offline – {count, plural, one {# change is} other {# changes are}} waiting to sync.",
@@ -176,7 +180,14 @@
     "syncNow": "Sync now",
     "syncing": "Syncing …",
     "logout": "Sign out",
-    "demoReset": "Reset demo"
+    "demoReset": "Reset demo",
+    "deleteAccount": "Delete account",
+    "deleteAccountTitle": "Permanently delete your account?",
+    "deleteAccountDescription": "Your account, habits and entries will be permanently deleted. This cannot be undone.",
+    "deleteAccountType": "Type LÖSCHEN to confirm.",
+    "deleteAccountConfirm": "Permanently delete account",
+    "deleteAccountError": "The account could not be deleted. Please try again.",
+    "deleteAccountConfirmationError": "Please type LÖSCHEN exactly."
   },
   "install": {
     "button": "Install app",
@@ -206,6 +217,7 @@
     "registerTitle": "Create an account",
     "registerSubtitle": "Start building better habits today.",
     "registerButton": "Sign up",
+    "privacyNotice": "By registering, you accept the <privacyLink>Privacy Policy</privacyLink>.",
     "haveAccount": "Already have an account?",
     "loginLink": "Sign in",
     "sentTitle": "Almost there!",

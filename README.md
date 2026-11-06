@@ -29,6 +29,7 @@ Der Service Worker ist nur im Produktionsmodus aktiv. Zum Testen von PWA und Off
 1. Neues Projekt auf <https://supabase.com> anlegen.
 2. Den Inhalt von [`supabase/schema.sql`](supabase/schema.sql) im SQL Editor ausführen. Die Datei kann nach Updates erneut ausgeführt werden. Sie entfernt den alten 3-Habit-Limit-Trigger und löscht keine Tabellen.
 3. Unter **Project Settings → API Keys** die Project URL als `NEXT_PUBLIC_SUPABASE_URL` und den Publishable Key als `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local` eintragen.
+   Den geheimen **Secret key** als `SUPABASE_SECRET_KEY` nur serverseitig in `.env.local` und Vercel setzen; er wird für die Kontolöschung benötigt und darf nie öffentlich gemacht werden.
 4. Unter **Authentication → URL Configuration** die lokale URL `http://localhost:3000` sowie später die Vercel-URL eintragen.
 5. E-Mail-Login aktiviert lassen. Google-Login ist optional und wird in Supabase unter **Authentication → Sign In / Providers → Google** eingerichtet.
 
@@ -38,6 +39,7 @@ Das GitHub-Repository in Vercel importieren und folgende Supabase-Umgebungsvaria
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `SUPABASE_SECRET_KEY` (serverseitig, wird für das Löschen von Konten benötigt)
 
 `NEXT_PUBLIC_DEMO` nur für eine Demo-Umgebung setzen, nicht für Production. Es werden keine PayPal-, Stripe- oder SMTP-Variablen benötigt. Nach Änderungen an Environment Variables neu deployen. Die Vercel-URL muss auch in Supabase als Site URL und Redirect URL eingetragen sein.
 
@@ -62,3 +64,7 @@ Das Liniendiagramm bietet Woche, Monat, 3 Monate, 6 Monate und 1 Jahr. Zeitraum 
 | `supabase/schema.sql` | Supabase-Schema und Row-Level-Security |
 
 Die Datenbank enthält noch historische Premium-, PayPal- und Rabattcode-Tabellen. Sie werden vom App-Code nicht verwendet und in `supabase/schema.sql` ausdrücklich als Altbestand markiert; sie müssen nicht gelöscht werden.
+
+## Rechtliches und Kontolöschung
+
+Die Seiten `/impressum` und `/datenschutz` sind ohne Anmeldung erreichbar. Sie enthalten Vorlagen mit den Platzhaltern `[NAME]`, `[ADRESSE]` und `[E-MAIL]`; diese Angaben müssen vor Veröffentlichung ergänzt und die Texte rechtlich geprüft werden. Nutzer können ihr Konto im Profil nach Eingabe von `LÖSCHEN` dauerhaft löschen. Supabase löscht abhängige Habits und Einträge per `ON DELETE CASCADE`.

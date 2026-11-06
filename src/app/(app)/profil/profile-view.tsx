@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PageHeader } from "@/components/app-shell";
@@ -9,7 +10,7 @@ import { useHabits } from "@/components/habit-store";
 import { InstallButton } from "@/components/install-button";
 import { useInstall } from "@/components/pwa";
 import { useTheme, type ThemeChoice } from "@/components/theme";
-import { Button, Card, cn } from "@/components/ui";
+import { Alert, Button, Card, cn, Field, Sheet } from "@/components/ui";
 import { LOCALES, LOCALE_NAMES } from "@/i18n/config";
 import { useLocaleState } from "@/i18n/provider";
 import { PAYPAL_ME_URL } from "@/lib/config";
@@ -28,8 +29,14 @@ export function ProfileView() {
   const { standalone } = useInstall();
   const { locale, setLocale } = useLocaleState();
   const t = useTranslations("profile");
+  const common = useTranslations("common");
+  const legal = useTranslations("legal");
   const [theme, setTheme] = useTheme();
   const [busy, setBusy] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteConfirmation, setDeleteConfirmation] = useState("");
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const router = useRouter();
 
   const provider = user?.app_metadata?.provider === "google" ? t("providerGoogle") : t("providerEmail");
@@ -53,6 +60,48 @@ export function ProfileView() {
       } catch {}
     }
     router.replace("/login");
+  }
+
+  async function deleteAccount() {
+    if (deleteConfirmation !== "LÖSCHEN") {
+      setDeleteError(t("deleteAccountConfirmationError"));
+      return;
+    }
+
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      const supabase = getSupabase();
+      const { data, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      const accessToken = data.session?.access_token;
+      if (!accessToken) throw new Error("No authenticated session");
+
+      const response = await fetch("/api/account/delete", {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (!response.ok) throw new Error(`Account deletion failed (${response.status})`);
+
+      if (user) {
+        try {
+          localStorage.removeItem(`habit-cache:${user.id}`);
+          localStorage.removeItem(`habit-pending:${user.id}`);
+          localStorage.removeItem(`stats-period:${user.id}`);
+          localStorage.removeItem(`streak-milestones:${user.id}`);
+          localStorage.removeItem(`streak-milestones-disabled:${user.id}`);
+        } catch (storageError) {
+          console.error("Could not clear the deleted account's local habit cache:", storageError);
+        }
+      }
+      const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
+      if (signOutError) console.error("Account was deleted, but clearing its local session failed:", signOutError);
+      router.replace("/");
+    } catch (error) {
+      console.error("Could not delete the account:", error);
+      setDeleteError(t("deleteAccountError"));
+      setDeleting(false);
+    }
   }
 
   return (
@@ -134,9 +183,67 @@ export function ProfileView() {
         </div>
       </Card>
 
+      <footer className="mt-6 flex justify-center gap-4 text-sm text-muted">
+        <Link href="/impressum" className="underline underline-offset-2">{legal("imprint")}</Link>
+        <Link href="/datenschutz" className="underline underline-offset-2">{legal("privacy")}</Link>
+      </footer>
+
+      {!isDemo() && (
+        <Button variant="danger" className="mt-6 w-full" onClick={() => setDeleteOpen(true)}>
+          {t("deleteAccount")}
+        </Button>
+      )}
+
       <Button variant="danger" className="mt-6 w-full" onClick={logout} loading={busy}>
         {isDemo() ? t("demoReset") : t("logout")}
       </Button>
+
+      <Sheet
+        open={deleteOpen}
+        onClose={() => {
+          if (deleting) return;
+          setDeleteOpen(false);
+          setDeleteConfirmation("");
+          setDeleteError(null);
+        }}
+        title={t("deleteAccountTitle")}
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-muted">{t("deleteAccountDescription")}</p>
+          <Field
+            label={t("deleteAccountType")}
+            value={deleteConfirmation}
+            onChange={(event) => setDeleteConfirmation(event.target.value)}
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+          />
+          {deleteError && <Alert>{deleteError}</Alert>}
+          <div className="flex gap-2">
+            <Button
+              variant="secondary"
+              className="flex-1"
+              disabled={deleting}
+              onClick={() => {
+                setDeleteOpen(false);
+                setDeleteConfirmation("");
+                setDeleteError(null);
+              }}
+            >
+              {common("cancel")}
+            </Button>
+            <Button
+              variant="danger"
+              className="flex-1"
+              loading={deleting}
+              disabled={deleteConfirmation !== "LÖSCHEN"}
+              onClick={deleteAccount}
+            >
+              {t("deleteAccountConfirm")}
+            </Button>
+          </div>
+        </div>
+      </Sheet>
     </>
   );
 }

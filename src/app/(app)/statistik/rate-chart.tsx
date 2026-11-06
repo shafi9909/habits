@@ -13,17 +13,16 @@ const TOTAL = "__gesamt";
 const TOTAL_COLOR = "var(--muted)";
 
 /**
- * Erfolgsquote pro Zeitraum: eine Linie pro Habit (in seiner Farbe) plus die Gesamtquote
- * als graue, gestrichelte Linie. Chips darunter blenden einzelne Linien ein und aus.
+ * Erfolgsquote pro Zeitraum: standardmäßig die Gesamtquote; Habit-Linien lassen sich
+ * über die Chips zuschalten.
  * Die Zeitachse läuft auch bei RTL von links nach rechts (wie in Diagrammen üblich);
  * Tooltip und Legende folgen der Leserichtung.
  */
 export function RateChart({ data, habits, period }: { data: RatePoint[]; habits: Habit[]; period: TrendRange }) {
   const t = useTranslations("stats");
   const { fmt } = useLocaleState();
-  const granularity = period === "week" || period === "month" ? "day" : period === "year" ? "month" : "week";
-  // Ausgeblendete Linien merken (neue Habits sind dadurch automatisch sichtbar)
-  const [hidden, setHidden] = useState<Set<string>>(() => new Set());
+  const granularity = period === "week" ? "day" : period === "year" ? "month" : "week";
+  const [hidden, setHidden] = useState<Set<string>>(() => new Set(habits.map((habit) => habit.id)));
   const toggle = (id: string) =>
     setHidden((cur) => {
       const next = new Set(cur);
@@ -46,7 +45,7 @@ export function RateChart({ data, habits, period }: { data: RatePoint[]; habits:
     <>
       <div dir="ltr" className="relative h-56 w-full min-w-0" role="img" aria-label={t("chartAria")}>
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
+          <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
             <CartesianGrid vertical={false} stroke="var(--border)" />
             <XAxis
               dataKey="start"
@@ -63,7 +62,7 @@ export function RateChart({ data, habits, period }: { data: RatePoint[]; habits:
               tickFormatter={(v: number) => fmt.percent(v)}
               tickLine={false}
               axisLine={false}
-              width={44}
+              width={54}
               tick={{ fill: "var(--muted)", fontSize: 11 }}
             />
             <Tooltip
@@ -187,7 +186,7 @@ function RateTooltip({
   if (!active || !payload?.length) return null;
   const p = payload[0].payload;
   const title =
-    period === "week" || period === "month"
+    period === "week"
       ? fmt.dateLong(p.start)
       : period === "year"
         ? fmt.monthYear(fromKey(p.start))
@@ -222,7 +221,7 @@ function RateTooltip({
                     <b>{fmt.percent(r.quote)}</b>
                     <span className="text-muted">
                       {" "}
-                      · {fmt.num(r.erledigt)}/{fmt.num(r.geplant)}
+                      · {fmt.numHalf(r.erledigt)}/{fmt.num(r.geplant)}
                     </span>
                   </>
                 )}

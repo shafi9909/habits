@@ -116,7 +116,7 @@ export function CalendarView() {
           <h2 className="text-lg font-semibold">{selectedLabel}</h2>
           {dueSelected.length > 0 && (
             <span className="shrink-0 text-sm text-muted tabular-nums">
-              {t("doneOf", { done: fmt.num(selectedDone), total: fmt.num(dueSelected.length) })}
+              {t("doneOf", { done: fmt.numHalf(selectedDone), total: fmt.num(dueSelected.length) })}
             </span>
           )}
         </div>

@@ -7,6 +7,7 @@ import { useState } from "react";
 import { AuthCard, Divider, GoogleButton } from "@/components/auth-ui";
 import { Alert, Button, Field } from "@/components/ui";
 import { useAuthError } from "@/i18n/hooks";
+import { ENABLE_GOOGLE_LOGIN } from "@/lib/config";
 import { getSupabase } from "@/lib/supabase";
 
 export function LoginForm() {
@@ -33,8 +34,12 @@ export function LoginForm() {
 
   return (
     <AuthCard title={t("loginTitle")} subtitle={t("loginSubtitle")}>
-      <GoogleButton />
-      <Divider />
+      {ENABLE_GOOGLE_LOGIN && (
+        <>
+          <GoogleButton />
+          <Divider />
+        </>
+      )}
       <form onSubmit={submit} className="space-y-4">
         <Field label={t("email")} type="email" dir="ltr" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         <Field label={t("password")} type="password" dir="ltr" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />

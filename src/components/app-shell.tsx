@@ -113,14 +113,14 @@ function BottomNav() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition",
+                  "flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium transition",
                   active ? "text-accent-strong dark:text-accent" : "text-muted",
                 )}
               >
                 <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={active ? 2.4 : 1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   <path d={item.icon} />
                 </svg>
-                <span className="max-w-full truncate px-0.5">{t(item.key)}</span>
+                <span className="max-w-full whitespace-nowrap px-0.5">{t(item.key)}</span>
               </Link>
             </li>
           );

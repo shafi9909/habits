@@ -7,6 +7,7 @@ import { useState } from "react";
 import { AuthCard, Divider, GoogleButton, bold } from "@/components/auth-ui";
 import { Alert, Button, Field } from "@/components/ui";
 import { useAuthError } from "@/i18n/hooks";
+import { ENABLE_GOOGLE_LOGIN } from "@/lib/config";
 import { getSupabase } from "@/lib/supabase";
 
 export function RegisterForm() {
@@ -51,12 +52,25 @@ export function RegisterForm() {
 
   return (
     <AuthCard title={t("registerTitle")} subtitle={t("registerSubtitle")}>
-      <GoogleButton />
-      <Divider />
+      {ENABLE_GOOGLE_LOGIN && (
+        <>
+          <GoogleButton />
+          <Divider />
+        </>
+      )}
       <form onSubmit={submit} className="space-y-4">
         <Field label={t("email")} type="email" dir="ltr" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         <Field label={t("password")} type="password" dir="ltr" autoComplete="new-password" minLength={8} hint={t("passwordHint")} value={password} onChange={(e) => setPassword(e.target.value)} required />
         <Field label={t("passwordRepeat")} type="password" dir="ltr" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
+        <p className="text-xs text-muted">
+          {t.rich("privacyNotice", {
+            privacyLink: (chunks) => (
+              <Link href="/datenschutz" className="font-medium text-accent-strong underline underline-offset-2 dark:text-accent">
+                {chunks}
+              </Link>
+            ),
+          })}
+        </p>
         {error && <Alert>{error}</Alert>}
         <Button type="submit" className="w-full" loading={busy}>
           {t("registerButton")}

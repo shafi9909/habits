@@ -97,7 +97,7 @@ function monthOffset(key: string, offset: number): string {
 }
 
 function trendBuckets(today: string, range: TrendRange): Bucket[] {
-  const granularity = range === "week" || range === "month" ? "day" : range === "year" ? "month" : "week";
+  const granularity = range === "week" ? "day" : range === "year" ? "month" : "week";
   const from =
     range === "week"
       ? addDays(today, -6)

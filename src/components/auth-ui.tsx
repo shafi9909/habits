@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { useAuthError, useDocumentTitle } from "@/i18n/hooks";
@@ -11,6 +12,7 @@ import { Splash } from "./app-shell";
 import { Button, GoogleIcon } from "./ui";
 
 export function AuthCard({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+  const t = useTranslations("legal");
   useDocumentTitle(title);
   return (
     <div className="safe-top safe-bottom flex min-h-dvh items-center justify-center px-4 py-10">
@@ -25,6 +27,10 @@ export function AuthCard({ title, subtitle, children }: { title: string; subtitl
           )}
         </div>
         {children}
+        <footer className="mt-8 flex justify-center gap-4 text-xs text-muted">
+          <Link href="/impressum" className="underline underline-offset-2">{t("imprint")}</Link>
+          <Link href="/datenschutz" className="underline underline-offset-2">{t("privacy")}</Link>
+        </footer>
       </div>
     </div>
   );

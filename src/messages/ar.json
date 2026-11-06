@@ -13,10 +13,14 @@
   },
   "nav": {
     "today": "اليوم",
-    "calendar": "التقويم",
-    "stats": "الإحصاءات",
-    "habits": "العادات",
-    "profile": "الملف الشخصي"
+    "calendar": "تقويم",
+    "stats": "إحصاء",
+    "habits": "عادات",
+    "profile": "حساب"
+  },
+  "legal": {
+    "imprint": "بيانات قانونية",
+    "privacy": "سياسة الخصوصية"
   },
   "status": {
     "offline": "غير متصل – تُحفظ تغييراتك وستُزامَن لاحقًا.",
@@ -163,7 +167,14 @@
     "syncNow": "مزامنة الآن",
     "syncing": "جارٍ المزامنة …",
     "logout": "تسجيل الخروج",
-    "demoReset": "إعادة ضبط العرض التجريبي"
+    "demoReset": "إعادة ضبط العرض التجريبي",
+    "deleteAccount": "حذف الحساب",
+    "deleteAccountTitle": "حذف الحساب نهائيًا؟",
+    "deleteAccountDescription": "سيُحذف حسابك وعاداتك وسجلاتك نهائيًا. لا يمكن التراجع عن ذلك.",
+    "deleteAccountType": "اكتب LÖSCHEN للتأكيد.",
+    "deleteAccountConfirm": "حذف الحساب نهائيًا",
+    "deleteAccountError": "تعذّر حذف الحساب. يُرجى المحاولة مرة أخرى.",
+    "deleteAccountConfirmationError": "يُرجى كتابة LÖSCHEN تمامًا."
   },
   "install": {
     "button": "تثبيت التطبيق",
@@ -193,6 +204,7 @@
     "registerTitle": "إنشاء حساب",
     "registerSubtitle": "ابدأ اليوم ببناء عادات أفضل.",
     "registerButton": "إنشاء حساب",
+    "privacyNotice": "بإنشاء الحساب، فإنك توافق على <privacyLink>سياسة الخصوصية</privacyLink>.",
     "haveAccount": "لديك حساب بالفعل؟",
     "loginLink": "سجّل الدخول",
     "sentTitle": "اقتربت!",

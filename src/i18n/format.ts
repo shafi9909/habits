@@ -14,6 +14,10 @@ export function createFormatter(locale: Locale) {
   const wdGrid = new Intl.DateTimeFormat(tag, { weekday: locale === "fa" || locale === "ar" ? "narrow" : "short" });
   const wdLong = new Intl.DateTimeFormat(tag, { weekday: "long" });
   const num = new Intl.NumberFormat(tag, { maximumFractionDigits: 1 });
+  const numHalf = (n: number) => {
+    if (Number.isInteger(n) || Math.abs(n * 2 - Math.round(n * 2)) > 1e-8) return num.format(n);
+    return `${num.format(Math.floor(n))}½`;
+  };
   const pct = new Intl.NumberFormat(tag, { style: "percent", maximumFractionDigits: 0 });
   const eur = new Intl.NumberFormat(tag, { style: "currency", currency: "EUR" });
 
@@ -37,6 +41,8 @@ export function createFormatter(locale: Locale) {
     weekdayLong: (i: number) => wdLong.format(weekday(i)),
     /** Zahl in Landesschreibweise (z. B. persische Ziffern) */
     num: (n: number) => num.format(n),
+    /** Ganze Zahlen und halbe Tage ohne Dezimaltrennzeichen, z. B. "6½". */
+    numHalf,
     /** 70 → "70 %" / "70%" / "٪۷۰" */
     percent: (n: number) => pct.format(n / 100),
     /** 2 → "2,00 €" / "€2.00" */
