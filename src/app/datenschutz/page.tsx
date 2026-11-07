@@ -10,7 +10,8 @@ export default function DatenschutzPage() {
         <p>
           Verantwortlich für die Verarbeitung personenbezogener Daten im Zusammenhang mit Habits ist:
           <br />Mohammad Shafi Amiri
-          <br />Mönchengladbach
+          <br />Luisenstraße 174
+          <br />41061 Mönchengladbach
           <br />E-Mail: shafiamiry9909@yahoo.com
         </p>
       </LegalSection>
@@ -65,7 +66,10 @@ export default function DatenschutzPage() {
       </LegalSection>
 
       <LegalSection title="8. Kontakt zum Datenschutz">
-        <p>Fragen zum Datenschutz kannst du an Mohammad Shafi Amiri, Mönchengladbach, E-Mail shafiamiry9909@yahoo.com richten.</p>
+        <p>
+          Fragen zum Datenschutz kannst du an Mohammad Shafi Amiri, Luisenstraße 174, 41061 Mönchengladbach, E-Mail
+          shafiamiry9909@yahoo.com richten.
+        </p>
       </LegalSection>
     </LegalLayout>
   );
