@@ -23,6 +23,27 @@ export const metadata: Metadata = {
   // Kein fester Seitentitel: jede Seite setzt ihren Titel in der gewählten Sprache selbst (useDocumentTitle)
   description: "Gewohnheiten anlegen, täglich abhaken und Fortschritt verfolgen.",
   applicationName: "Habits",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ??
+      (process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : process.env.VERCEL_URL
+          ? `https://${process.env.VERCEL_URL}`
+          : "http://localhost:3000"),
+  ),
+  openGraph: {
+    type: "website",
+    siteName: "Habits",
+    title: "Habits – Gewohnheiten verfolgen",
+    description: "Gewohnheiten anlegen, täglich abhaken und Fortschritt verfolgen.",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Habits – Gewohnheiten verfolgen" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Habits – Gewohnheiten verfolgen",
+    description: "Gewohnheiten anlegen, täglich abhaken und Fortschritt verfolgen.",
+    images: ["/opengraph-image"],
+  },
   appleWebApp: {
     capable: true,
     title: "Habits",

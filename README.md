@@ -40,6 +40,7 @@ Das GitHub-Repository in Vercel importieren und folgende Supabase-Umgebungsvaria
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 - `SUPABASE_SECRET_KEY` (serverseitig, wird für das Löschen von Konten benötigt)
+- Optional: `NEXT_PUBLIC_SITE_URL` als vollständige Produktions-URL, falls die automatische Vercel-Domain nicht verwendet wird (für absolute Social-Media-Bild-URLs).
 
 `NEXT_PUBLIC_DEMO` nur für eine Demo-Umgebung setzen, nicht für Production. Es werden keine PayPal-, Stripe- oder SMTP-Variablen benötigt. Nach Änderungen an Environment Variables neu deployen. Die Vercel-URL muss auch in Supabase als Site URL und Redirect URL eingetragen sein.
 
@@ -67,4 +68,4 @@ Die Datenbank enthält noch historische Premium-, PayPal- und Rabattcode-Tabelle
 
 ## Rechtliches und Kontolöschung
 
-Die Seiten `/impressum` und `/datenschutz` sind ohne Anmeldung erreichbar. Sie enthalten Vorlagen mit den Platzhaltern `[NAME]`, `[ADRESSE]` und `[E-MAIL]`; diese Angaben müssen vor Veröffentlichung ergänzt und die Texte rechtlich geprüft werden. Nutzer können ihr Konto im Profil nach Eingabe von `LÖSCHEN` dauerhaft löschen. Supabase löscht abhängige Habits und Einträge per `ON DELETE CASCADE`.
+Die Seiten `/impressum` und `/datenschutz` sind ohne Anmeldung erreichbar. Im Impressum muss der Platzhalter `[Luisnstraße 174, 41061]` vor Veröffentlichung durch die vollständige Anschrift ersetzt und der Text rechtlich geprüft werden. Nutzer können ihr Konto im Profil nach Eingabe von `LÖSCHEN` dauerhaft löschen. Supabase löscht abhängige Habits und Einträge per `ON DELETE CASCADE`.

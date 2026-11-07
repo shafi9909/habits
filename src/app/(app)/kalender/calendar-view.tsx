@@ -8,7 +8,7 @@ import { HabitRow } from "@/components/habit-row";
 import { cn } from "@/components/ui";
 import { useToday } from "@/components/use-today";
 import { useFmt } from "@/i18n/provider";
-import { daysInMonth, fromKey, toKey } from "@/lib/dates";
+import { addDays, daysInMonth, fromKey, toKey } from "@/lib/dates";
 import { isScheduled, noteFor, weekdayOf } from "@/lib/schedule";
 
 export function CalendarView() {
@@ -25,6 +25,7 @@ export function CalendarView() {
   if (loading) return <Splash />;
 
   const first = new Date(month.y, month.m, 1);
+  const earliestSelectable = addDays(today, -7);
   const offset = (first.getDay() + 6) % 7; // Montag zuerst
   const count = daysInMonth(month.y, month.m);
   const cells: (string | null)[] = [
@@ -81,12 +82,13 @@ export function CalendarView() {
           {cells.map((day, i) => {
             if (!day) return <div key={`x${i}`} />;
             const future = day > today;
+            const tooOld = day < earliestSelectable;
             const r = ratio(day);
             const sel = day === selected;
             return (
               <button
                 key={day}
-                disabled={future}
+                disabled={future || tooOld}
                 onClick={() => setSelected(day)}
                 aria-label={t("dayAria", { date: fmt.dateLong(day), percent: fmt.percent(Math.round(r * 100)) })}
                 aria-pressed={sel}
@@ -109,6 +111,7 @@ export function CalendarView() {
             );
           })}
         </div>
+        <p className="mt-3 text-xs text-muted">{t("backfillHint")}</p>
       </div>
 
       <section className="mt-6">

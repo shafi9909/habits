@@ -34,6 +34,7 @@ export function RateChart({ data, habits, period }: { data: RatePoint[]; habits:
   const visibleHabits = habits.filter((h) => !hidden.has(h.id));
   const showTotal = !hidden.has(TOTAL);
   const nothingVisible = visibleHabits.length === 0 && !showTotal;
+  const singlePoint = data.filter((point) => point.quote !== null).length === 1;
   const label = (start: string) =>
     granularity === "day" ? fmt.dayMonth(start) : granularity === "week" ? t("weekNumber", { week: fmt.num(isoWeek(start)) }) : fmt.monthShort(start);
 
@@ -67,7 +68,7 @@ export function RateChart({ data, habits, period }: { data: RatePoint[]; habits:
             />
             <Tooltip
               content={<RateTooltip habits={habits} hidden={hidden} period={period} />}
-              cursor={{ stroke: "var(--muted)", strokeWidth: 1, strokeDasharray: "3 3" }}
+              cursor={false}
               allowEscapeViewBox={{ x: false, y: true }}
               wrapperStyle={{ zIndex: 20, outline: "none" }}
             />
@@ -96,7 +97,7 @@ export function RateChart({ data, habits, period }: { data: RatePoint[]; habits:
                 strokeWidth={2.5}
                 strokeDasharray="6 4"
                 connectNulls
-                dot={false}
+                dot={singlePoint ? { r: 3, fill: TOTAL_COLOR, stroke: TOTAL_COLOR, strokeWidth: 0 } : false}
                 activeDot={{ r: 4.5, fill: TOTAL_COLOR, stroke: "var(--surface)", strokeWidth: 2 }}
                 isAnimationActive={false}
               />
@@ -109,6 +110,7 @@ export function RateChart({ data, habits, period }: { data: RatePoint[]; habits:
       </div>
 
       {/* Legende = Schalter */}
+      {singlePoint && <p className="mt-2 text-xs text-muted">{t("chartOnePoint")}</p>}
       <ul className="mt-3 flex flex-wrap gap-1.5" aria-label={t("legendAria")}>
         <li>
           <LegendChip

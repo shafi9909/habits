@@ -69,10 +69,10 @@ export function StatsView() {
           id: h.id,
           habit: h,
           name: `${h.icon} ${h.name}`,
-          tage: countInRange(days, today, barRange.days),
+          tage: countInRange(h, days, today, barRange.days),
           color: h.color,
           current: currentStreak(h, days, today),
-          best: bestStreak(h, days),
+          best: bestStreak(h, days, today),
         };
       }),
     [habits, entries, today, barRange],

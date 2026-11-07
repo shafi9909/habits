@@ -188,6 +188,7 @@ create policy "entries_select_own" on public.habit_entries
 create policy "entries_insert_own" on public.habit_entries
   for insert to authenticated with check (
     (select auth.uid()) = user_id
+    and date between current_date - 8 and current_date + 1
     and exists (
       select 1 from public.habits h
       where h.id = habit_id and h.user_id = (select auth.uid())
@@ -195,8 +196,14 @@ create policy "entries_insert_own" on public.habit_entries
   );
 create policy "entries_update_own" on public.habit_entries
   for update to authenticated
-  using ((select auth.uid()) = user_id)
-  with check ((select auth.uid()) = user_id);
+  using (
+    (select auth.uid()) = user_id
+    and date between current_date - 8 and current_date + 1
+  )
+  with check (
+    (select auth.uid()) = user_id
+    and date between current_date - 8 and current_date + 1
+  );
 create policy "entries_delete_own" on public.habit_entries
   for delete to authenticated using ((select auth.uid()) = user_id);
 
