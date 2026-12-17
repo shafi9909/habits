@@ -1,10 +1,60 @@
-# Habits – Habit-Tracker (PWA)
+# Habits – Habit-Tracker als Web-App
 
-Gewohnheiten anlegen, täglich abhaken (auch halb), Fortschritt in Diagrammen sehen. Installierbar aufs Handy, Abhaken funktioniert auch offline. Sprachen: Deutsch, Englisch, Persisch, Französisch und Arabisch (inkl. RTL).
+Gewohnheiten anlegen, täglich abhaken (auch halb) und den Fortschritt in Diagrammen sehen. Die App läuft im Browser auf Handy und PC, lässt sich wie eine App installieren und funktioniert auch offline.
 
-**Technik:** Next.js 16 · TypeScript · Tailwind CSS 4 · Supabase (Auth + Postgres) · Recharts · next-intl · Vercel
+> **Hinweis: Lernprojekt.** Ich habe diese App im Herbst 2026 neben meinem Studium der Wirtschaftsinformatik an der Hochschule Niederrhein gebaut, um zu lernen, wie eine echte Web-App von der Idee bis zur Veröffentlichung funktioniert. Sie läuft nicht unbedingt dauerhaft online.
 
-Habits ist für alle Nutzer vollständig kostenlos: unbegrenzt viele Habits und alle Statistiken sind verfügbar. Es gibt keine Premium-Sperren, Zahlungen oder Rabattcodes. Wer möchte, kann den Entwickler freiwillig über [PayPal.me](https://paypal.me/MohammadShafiAmiry) mit einem Trinkgeld unterstützen. Das Trinkgeld schaltet keine Funktionen frei und wird nicht nachverfolgt.
+---
+
+## Funktionen
+
+- Habits anlegen und täglich abhaken, auch zur Hälfte
+- Statistiken und Diagramme über verschiedene Zeiträume
+- Eigenes Konto, die Daten werden sicher in der Cloud gespeichert
+- Installierbar aufs Handy (PWA), Abhaken klappt auch offline
+- 5 Sprachen: Deutsch, Englisch, Persisch, Französisch und Arabisch (auch von rechts nach links)
+- Komplett kostenlos. Wer möchte, kann freiwillig ein Trinkgeld per PayPal geben
+
+---
+
+## So funktioniert die App im Hintergrund
+
+<img src="docs/bilder/app-map.png" width="560" alt="So funktioniert die Habits-App: Claude Code, GitHub, Vercel, Supabase und PayPal">
+
+1. **Claude Code:** Ich beschreibe, was die App können soll, und die KI hilft beim Programmieren
+2. **GitHub:** speichert jede Version des Codes
+3. **Vercel:** holt den Code von GitHub und stellt die App automatisch online
+4. **Supabase:** speichert Konten, Login und Fortschritt (PostgreSQL-Datenbank)
+5. **PayPal:** eine freiwillige Trinkgeld-Kasse, die App bleibt kostenlos
+
+---
+
+## Verwendete Tools
+
+| Bereich | Tool |
+|---|---|
+| Frontend | Next.js 16, React, TypeScript, Tailwind CSS 4 |
+| Diagramme | Recharts |
+| Sprachen | next-intl |
+| Datenbank & Login | Supabase (Auth + PostgreSQL, SQL) |
+| Hosting | Vercel |
+| Offline / installierbar | PWA mit Service Worker |
+| Versionierung | Git, GitHub |
+| Entwicklung | VS Code, Claude Code (KI-Unterstützung beim Programmieren) |
+
+---
+
+## Was ich dabei gelernt habe
+
+- Eine komplette Web-App bauen, von der Idee bis online
+- Mit einer Datenbank arbeiten und SQL schreiben
+- Login und Datenschutz für die Daten der Nutzer
+- Mehrsprachigkeit, auch für Sprachen von rechts nach links
+- Geheime Schlüssel nur als Umgebungsvariablen speichern, nie im Code
+
+---
+
+# Technische Anleitung
 
 ## Lokal starten
 
