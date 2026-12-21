@@ -17,6 +17,20 @@ Gewohnheiten anlegen, täglich abhaken (auch halb) und den Fortschritt in Diagra
 
 ---
 
+## Screenshots
+
+| Habits | Statistik (Woche) | Statistik (Monat) |
+|---|---|---|
+| <img src="docs/bilder/screenshots/1-habits-liste.jpg" width="220" alt="Liste der Habits"> | <img src="docs/bilder/screenshots/2-statistik-woche.jpg" width="220" alt="Erfolgsquote pro Woche"> | <img src="docs/bilder/screenshots/3-statistik-monat.jpg" width="220" alt="Erfolgsquote pro Monat"> |
+| Habits anlegen, bearbeiten, löschen | Erfolgsquote, aktuelle und beste Serie | Verlauf über Wochen, pro Habit aufgeschlüsselt |
+
+| Einstellungen | Profil |
+|---|---|
+| <img src="docs/bilder/screenshots/4-einstellungen.jpg" width="220" alt="Trinkgeld, Darstellung und Sprache"> | <img src="docs/bilder/screenshots/5-profil.jpg" width="220" alt="Profil mit Sync, Abmelden und Konto löschen"> |
+| Freiwilliges Trinkgeld, Hell/Dunkel, 5 Sprachen | Installierte App, Synchronisierung, Konto löschen |
+
+---
+
 ## So funktioniert die App im Hintergrund
 
 <img src="docs/bilder/app-map.png" width="560" alt="So funktioniert die Habits-App: Claude Code, GitHub, Vercel, Supabase und PayPal">
